@@ -56,5 +56,7 @@ test('browser language, search, copy, and mobile layout work end to end', { time
   ]);
   const match = stdout.match(/<pre id="result" data-result="(pass|fail)">([\s\S]*?)<\/pre>/);
   assert.ok(match, 'browser fixture did not produce a result');
-  assert.equal(match[1], 'pass', match[2]);
+  const checks = JSON.parse(match[2]);
+  assert.equal(match[1], 'pass', JSON.stringify(checks.filter(check => !check.pass), null, 2));
+  t.diagnostic(`${checks.length} browser checks passed`);
 });

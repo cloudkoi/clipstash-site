@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f5f7">
-  <meta name="description" content="ClipStash（采页）是本地优先的 macOS 剪贴板管理器：状态栏找回、来源搜索、收藏标签与本机 OCR。">
+  <meta name="description" content="ClipStash（采页）是本地优先的 macOS 剪贴板管理器：菜单栏查找与编辑、多条合并复制、顺序粘贴、收藏标签与本机 OCR。">
   <meta property="og:title" content="ClipStash · 采页">
   <meta property="og:description" content="复制过的内容，需要时随手找回">
   <meta property="og:type" content="website">
@@ -16,10 +16,10 @@
   <title>ClipStash · 采页 — 复制过的内容，随手找回</title>
   <link rel="icon" href="assets/icon.webp" type="image/webp">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=20261203c">
-  <script defer src="content.js?v=20261203c"></script>
-  <script defer src="site-core.js?v=20261203c"></script>
-  <script defer src="app.js?v=20261203c"></script>
+  <link rel="stylesheet" href="styles.css?v=20261210a">
+  <script defer src="content.js?v=20261210a"></script>
+  <script defer src="site-core.js?v=20261210a"></script>
+  <script defer src="app.js?v=20261210a"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -79,6 +79,8 @@
     <nav class="mobile-nav" id="mobile-nav" aria-label="移动端导航" hidden>
       <a href="#capabilities" data-i18n="nav.capabilities">功能</a>
       <a href="#workflow" data-i18n="nav.workflow">使用场景</a>
+      <a href="#menu-workflow" data-i18n="menu.nav">菜单栏编辑</a>
+      <a href="#batch-workflow" data-i18n="batch.nav">多条复用</a>
       <a href="#image-text" data-i18n="image.nav">截图取字</a>
       <a href="#settings" data-i18n="guide.settings">偏好设置</a>
       <a href="#privacy" data-i18n="nav.privacy">隐私</a>
@@ -95,10 +97,10 @@
           <div><strong>ClipStash</strong><span data-i18n="hero.kind">Mac 菜单栏剪贴板</span></div>
         </div>
         <h1 class="reveal"><span data-i18n="hero.title1">刚才复制的，</span><span class="muted-title" data-i18n="hero.title2">随手找回</span></h1>
-        <p class="hero-body reveal" data-i18n="hero.body">网址被下一次复制覆盖了？按 ⌘⇧V 打开历史。从来源应用找回那条链接，把常用回复加上标签，留给下次。</p>
+        <p class="hero-body reveal" data-i18n="hero.body">从菜单栏找回刚才的内容，直接修改文字或链接。几条资料可以合并复制，也能排好队依次粘贴，让下一步更顺手。</p>
         <div class="hero-actions reveal">
           <a class="button button-dark" href="#clip-search"><svg class="shell-icon" aria-hidden="true"><use href="#i-search"/></svg><span data-i18n="hero.primary">试试搜索</span></a>
-          <a class="button button-light" href="#download"><span data-i18n="hero.secondary">查看上手指南</span><span aria-hidden="true">↓</span></a>
+          <a class="button button-light" href="#menu-workflow"><span data-i18n="menu.nav">菜单栏编辑</span><span aria-hidden="true">↓</span></a>
         </div>
 
         <p class="hero-facts"><svg class="shell-icon" aria-hidden="true"><use href="#i-monitor"/></svg><span>macOS 12+</span><span>Apple Silicon</span></p>
@@ -172,7 +174,9 @@
       <nav class="guide-index" aria-labelledby="guide-title">
         <strong id="guide-title" data-i18n="guide.title">本页目录</strong>
         <a href="#capabilities"><svg class="shell-icon" aria-hidden="true"><use href="#i-cards"/></svg><span data-i18n="capabilities.title">功能一览</span></a>
+        <a href="#menu-workflow"><svg class="shell-icon" aria-hidden="true"><use href="#i-doc"/></svg><span data-i18n="menu.nav">菜单栏编辑</span></a>
         <a href="#workflow"><svg class="shell-icon" aria-hidden="true"><use href="#i-panel"/></svg><span data-i18n="nav.workflow">使用场景</span></a>
+        <a href="#batch-workflow"><svg class="shell-icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="batch.nav">多条复用</span></a>
         <a href="#image-text"><svg class="shell-icon" aria-hidden="true"><use href="#i-image"/></svg><span data-i18n="image.nav">截图取字</span></a>
         <a href="#settings"><svg class="shell-icon" aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n="guide.settings">偏好设置</span></a>
         <a href="#privacy"><svg class="shell-icon" aria-hidden="true"><use href="#i-box"/></svg><span data-i18n="nav.privacy">隐私</span></a>
@@ -207,7 +211,7 @@
               </div>
               <div class="cap-caption">
                 <h3 data-i18n="capabilities.find">按来源，找回那一条</h3>
-                <p data-i18n="capabilities.findBody">输入 @ 选中来源应用，再输入关键词。还可按内容类型筛选，或开启模糊搜索，通过拼音全拼和首字母找中文。</p>
+                <p data-i18n="capabilities.findBody">输入 @ 选择来源，再加关键词。模糊模式下完整拼音优先于近似匹配；版本号按字面查找，混合数字查询避免误命中更长的数字串。</p>
                 <a href="#clip-search" data-search-example="@"><span data-i18n="capabilities.searchLink">试试来源搜索</span><span aria-hidden="true">→</span></a>
               </div>
             </article>
@@ -239,7 +243,67 @@
                 <a href="#workflow" data-demo-control="show-favorites"><span data-i18n="capabilities.reuseLink">查看收藏场景</span><span aria-hidden="true">→</span></a>
               </div>
             </article>
+            <article class="cap-tile">
+              <div class="cap-stage cap-stage-edit"><div class="cap-edit-preview"><span><b>Aa</b><svg aria-hidden="true"><use href="#i-globe"/></svg><svg aria-hidden="true"><use href="#i-doc"/></svg></span><strong data-i18n="menu.textTitle">评审邀请</strong><p data-i18n="menu.text">周四下午，一起过一遍界面草稿。</p><span class="cap-edit-action" data-i18n="edit.title">编辑内容</span></div></div>
+              <div class="cap-caption"><h3 data-i18n="menu.title">找到以后，就地改好</h3><p data-i18n="menu.body">点击菜单栏图标打开完整菜单，悬停记录即可复制、编辑或在主窗口显示。纯文本、富文本和 URL，都能从操作菜单进入编辑。</p><a href="#menu-workflow"><span data-i18n="menu.nav">菜单栏编辑</span><span aria-hidden="true">→</span></a></div>
+            </article>
+            <article class="cap-tile">
+              <div class="cap-stage cap-stage-batch"><div class="cap-batch-preview"><span><svg aria-hidden="true"><use href="#i-check"/></svg><b data-i18n="batch.text">设计评审</b></span><span><svg aria-hidden="true"><use href="#i-check"/></svg><b>AppKit</b></span><div><svg aria-hidden="true"><use href="#i-copy"/></svg><strong data-i18n="batch.merge">合并复制</strong></div></div></div>
+              <div class="cap-caption"><h3 data-i18n="batch.title">几次复制，一气呵成</h3><p data-i18n="batch.body">主窗口多选后，把零散资料合成一段，或把文字和链接排好队，依次粘贴到目标应用。</p><a href="#batch-workflow"><span data-i18n="batch.nav">多条复用</span><span aria-hidden="true">→</span></a></div>
+            </article>
           </div>
+        </section>
+        <section class="menu-workflow" id="menu-workflow" aria-labelledby="menu-heading">
+          <header class="workflow-heading">
+            <span class="demo-topic" data-i18n="menu.nav">菜单栏编辑</span>
+            <h2 id="menu-heading" data-i18n="menu.title">找到以后，就地改好</h2>
+            <p data-i18n="menu.body">点击菜单栏图标打开完整菜单，悬停记录即可复制、编辑或在主窗口显示。纯文本、富文本和 URL，都能从操作菜单进入编辑。</p>
+          </header>
+          <div class="menu-stage">
+            <div class="menu-stage-bar"><span class="mac-apple" aria-hidden="true"></span><strong data-i18n="hero.sourceNotes">备忘录</strong><span class="menu-stage-brand"><img src="assets/icon.webp" alt="ClipStash" width="18" height="18"></span></div>
+            <div class="menu-workspace">
+              <div class="native-menu" role="group" aria-label="示例菜单记录" data-i18n-aria="batch.select">
+                <button type="button" id="menu-item-text" class="native-record" data-menu-kind="text" aria-pressed="true"><span class="native-type" aria-hidden="true">Aa</span><span><strong data-i18n="menu.textTitle">评审邀请</strong><small data-i18n="replica.filterText">纯文本</small></span><kbd>⌘1</kbd></button>
+                <button type="button" id="menu-item-url" class="native-record" data-menu-kind="url" aria-pressed="false"><svg aria-hidden="true"><use href="#i-globe"/></svg><span><strong data-i18n="menu.urlTitle">AppKit 开发文档</strong><small>Safari · URL</small></span><kbd>⌘2</kbd></button>
+                <button type="button" id="menu-item-rich" class="native-record" data-menu-kind="rich" aria-pressed="false"><svg aria-hidden="true"><use href="#i-doc"/></svg><span><strong data-i18n="menu.richTitle">会议准备事项</strong><small data-i18n="replica.filterRich">富文本</small></span><kbd>⌘3</kbd></button>
+                <div class="native-separator"></div>
+                <a href="#workflow" class="native-command"><svg aria-hidden="true"><use href="#i-clip"/></svg><span data-i18n="menu.history">更多历史记录</span><span aria-hidden="true">›</span></a>
+                <a href="#workflow" data-demo-control="show-favorites" class="native-command"><svg aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="mac.favorites">收藏</span><span aria-hidden="true">›</span></a>
+                <div class="native-separator"></div>
+                <a href="#workflow" class="native-command"><span data-i18n="mac.mainWindow">主窗口</span></a>
+                <span class="native-command native-decoration" data-i18n="mac.clearHistory">清空历史</span>
+                <span class="native-command native-decoration" data-i18n="mac.pauseCapture">暂停采集</span>
+                <a href="#settings" class="native-command"><span data-i18n="mac.preferences">偏好设置…</span><kbd>⌘,</kbd></a>
+                <div class="native-separator"></div>
+                <span class="native-command native-decoration" data-i18n="menu.quit">退出采页</span>
+              </div>
+              <div class="menu-detail">
+                <div id="menu-inspector" class="native-inspector">
+                  <p id="menu-preview" class="menu-preview"></p>
+                  <p class="menu-metadata"><span id="menu-kind"></span><span data-i18n="hero.sourceNotes">备忘录</span><span data-i18n="hero.today">今天 10:24</span></p>
+                  <div class="native-separator"></div>
+                  <button type="button" id="menu-copy"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="menu.copy">复制</span></button>
+                  <button type="button" id="menu-edit"><svg aria-hidden="true"><use href="#i-doc"/></svg><span data-i18n="menu.edit">编辑</span></button>
+                  <a href="#workflow"><svg aria-hidden="true"><use href="#i-panel"/></svg><span data-i18n="menu.show">在主窗口显示</span></a>
+                </div>
+                <div id="menu-editor" class="native-editor" hidden>
+                  <div class="editor-title"><span class="traffic-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong data-i18n="edit.title">编辑内容</strong></div>
+                  <div class="editor-content">
+                    <label for="edit-body" data-i18n="edit.body">正文</label>
+                    <textarea id="edit-body" rows="6" spellcheck="false" aria-describedby="edit-validation edit-rich-note"></textarea>
+                    <p id="edit-rich-note" class="workflow-note" data-i18n="edit.richNote" hidden>保存会把原条目转为纯文本。另存会保留原条目和格式。</p>
+                    <p id="edit-validation" role="status" class="workflow-note" data-i18n="edit.invalid" hidden>请输入非空正文，且不超过 64 KiB（UTF-8）。</p>
+                    <div class="editor-actions"><button type="button" id="edit-duplicate" class="small-button" data-i18n="edit.duplicate" hidden>另存为纯文本</button><button type="button" id="edit-copy" class="small-button" data-i18n="edit.copy">复制内容</button><button type="button" id="edit-cancel" class="small-button" data-i18n="edit.cancel">取消</button><button type="button" id="edit-save" class="small-button is-primary" data-i18n="edit.save">保存</button></div>
+                    <div id="edit-discard" class="discard-prompt" role="group" aria-labelledby="discard-label" hidden><p id="discard-label" data-i18n="edit.discard">放弃尚未保存的更改？</p><button type="button" id="edit-keep" class="small-button" data-i18n="edit.keep">继续编辑</button><button type="button" id="edit-discard-confirm" class="small-button" data-i18n="edit.confirm">放弃更改</button></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="workflow-demo-footer"><span data-i18n="menu.hint">交互示例 · 选择一条记录，再点「编辑」；更改仅留在本页。</span><button type="button" id="menu-reset" data-i18n="menu.reset">重置示例</button></div>
+          </div>
+          <p id="menu-feedback" class="workflow-feedback" role="status" aria-live="polite"></p>
+          <div id="edit-copy-container" class="saved-copy" hidden><strong data-i18n="edit.copyResult">另存的纯文本副本</strong><p id="edit-copy-result"></p></div>
+          <div class="workflow-footnotes"><p data-i18n="menu.more">图片还可取字、查看原图；文件可直接打开或在 Finder 中显示。按住 ⌥ 选择记录，也可打开操作菜单（默认设置）。</p><p data-i18n="menu.shortcutNote">⌘⇧V 打开指针附近的精简菜单；完整菜单从菜单栏图标进入。</p></div>
         </section>
         <section class="story" id="workflow">
           <header class="story-head">
@@ -258,7 +322,7 @@
             <article class="story-step" id="story-view-0">
               <div class="story-copy">
                 <p>
-                  <span data-i18n="story.text0">写笔记时，把刚刚被覆盖的链接找回来。按 ⌘⇧V 选中 Safari 里的记录，回到备忘录按 ⌘V 粘贴。</span>
+                  <span data-i18n="story.text0">写笔记时，点击菜单栏图标，从完整菜单找回 Safari 里的记录。回到备忘录，按 ⌘V 粘贴。</span>
                 </p>
               </div>
               <figure class="scene return-scene">
@@ -385,11 +449,38 @@
             </article>
           </div>
         </section>
+        <section class="batch-workflow" id="batch-workflow" aria-labelledby="batch-heading">
+          <header class="workflow-heading"><span class="demo-topic" data-i18n="batch.nav">多条复用</span><h2 id="batch-heading" data-i18n="batch.title">几次复制，一气呵成</h2><p data-i18n="batch.body">主窗口多选后，把零散资料合成一段，或把文字和链接排好队，依次粘贴到目标应用。</p></header>
+          <div class="workflow-modes" role="group" aria-labelledby="batch-heading">
+            <label><input type="radio" name="batch-mode" value="merge" checked aria-controls="batch-merge-panel"><span data-i18n="batch.merge">合并复制</span></label>
+            <label><input type="radio" name="batch-mode" value="queue" aria-controls="batch-queue-panel"><span data-i18n="batch.queue">顺序粘贴</span></label>
+          </div>
+          <div class="batch-grid">
+            <fieldset class="batch-selection"><legend data-i18n="batch.select">选择示例记录</legend>
+              <label class="batch-record"><input type="checkbox" name="batch-item" value="text" checked><span><strong data-i18n="batch.text">设计评审</strong><small data-i18n="replica.filterText">纯文本</small></span><svg aria-hidden="true"><use href="#i-doc"/></svg></label>
+              <label class="batch-record"><input type="checkbox" name="batch-item" value="url" checked><span><strong>AppKit</strong><small>URL</small></span><svg aria-hidden="true"><use href="#i-globe"/></svg></label>
+              <label class="batch-record"><input type="checkbox" name="batch-item" value="rich"><span><strong data-i18n="batch.rich">请带上本周的界面草稿</strong><small data-i18n="replica.filterRich">富文本</small></span><svg aria-hidden="true"><use href="#i-doc"/></svg></label>
+            </fieldset>
+            <div class="batch-output-panel">
+              <div id="batch-merge-panel"><label for="batch-output" data-i18n="batch.result">合并后的纯文本</label><textarea id="batch-output" rows="5" readonly></textarea><button type="button" class="small-button is-primary" id="batch-copy" data-i18n="batch.copy">复制合并结果</button><p class="workflow-note" data-i18n="batch.mergeNote">按列表顺序换行合并，支持纯文本、URL 和富文本。应用内单次合并输入与输出各限 8 MiB。</p></div>
+              <div id="batch-queue-panel" hidden>
+                <p class="workflow-note" data-i18n="batch.simulation">网页表单模拟 · 不接管系统粘贴，也不操作其他应用。</p>
+                <label for="queue-slot-0" data-i18n="batch.slot1">示例表单 · 第一项</label><input id="queue-slot-0" readonly>
+                <label for="queue-slot-1" data-i18n="batch.slot2">示例表单 · 第二项</label><input id="queue-slot-1" readonly>
+                <p id="queue-rich-note" class="workflow-note" data-i18n="batch.richNote" hidden>取消选择富文本后，即可开始顺序粘贴示例。</p>
+                <div class="editor-actions"><button type="button" class="small-button is-primary" id="queue-start" data-i18n="batch.start">开始一轮</button><button type="button" class="small-button" id="queue-next" data-i18n="batch.next" disabled>模拟粘贴下一条</button><button type="button" class="small-button" id="queue-stop" data-i18n="batch.stop" disabled>结束这一轮</button></div>
+                <p id="queue-status" class="workflow-feedback" role="status"></p>
+              </div>
+            </div>
+          </div>
+          <p id="batch-feedback" class="workflow-feedback" role="status"></p>
+          <p class="workflow-note" data-i18n="batch.queueNote">应用内需开启「启用顺序粘贴」并授予辅助功能权限。手选队列仅支持纯文本和 URL；外部新复制会结束队列，菜单、面板或暂停采集期间不推进。</p>
+        </section>
         <section class="image-guide" id="image-text" aria-labelledby="image-title">
           <div class="image-explainer">
             <span class="demo-topic" data-i18n="image.nav">截图取字</span>
             <h2 id="image-title" data-i18n="image.title">复制图中的会议地点</h2>
-            <p data-i18n="image.body">右键点选历史里的截图，选择「提取图片文字」，即可在 Mac 上识别。试试切到「文字」，把这张邀请上的会议地点复制出来。</p>
+            <p data-i18n="image.body">在完整菜单中悬停截图，点「取字」，或从操作菜单提取图片文字，即可在 Mac 上识别。试试切到「文字」，把这张邀请上的会议地点复制出来。</p>
             <p class="image-search-note"><svg aria-hidden="true"><use href="#i-search"/></svg><span data-i18n="image.find">下次搜「云杉」，就能凭图里的字找回原图。</span></p>
           </div>
           <div class="image-example">
@@ -421,7 +512,7 @@
             <div class="settings-actions">
               <button type="button" data-pref-jump="tab-Interface" aria-controls="pane-Interface" aria-pressed="true"><svg class="section-icon" aria-hidden="true"><use href="#i-palette"/></svg><span data-i18n="features.settings.appearanceJump">更改外观</span><span aria-hidden="true">→</span></button>
               <button type="button" data-pref-jump="tab-Exclusions" aria-controls="pane-Exclusions" aria-pressed="false"><svg class="section-icon" aria-hidden="true"><use href="#i-slash"/></svg><span data-i18n="features.settings.exclusionJump">排除应用</span><span aria-hidden="true">→</span></button>
-              <button type="button" data-pref-jump="tab-General" aria-controls="pane-General" aria-pressed="false"><svg class="section-icon" aria-hidden="true"><use href="#i-clip"/></svg><span data-i18n="features.settings.historyJump">查看历史容量</span><span aria-hidden="true">→</span></button>
+              <button type="button" data-pref-jump="tab-General" aria-controls="pane-General" aria-pressed="false"><svg class="section-icon" aria-hidden="true"><use href="#i-clip"/></svg><span data-i18n="prefs.workflowJump">设置顺序粘贴</span><span aria-hidden="true">→</span></button>
             </div>
           </div>
           <figure class="settings-preview">
@@ -475,6 +566,9 @@
                             <div class="rep-groupbox"><strong><span data-i18n="prefs.general0">历史容量</span></strong><p><span data-i18n="prefs.general0Body">普通历史可保留 1–500 条。超出上限时先清理最早的记录，收藏独立保存。</span></p></div>
                             <div class="rep-groupbox"><strong data-i18n="prefs.general1">搜索匹配</strong><p data-i18n="features.settings.matchBody">阈值可设为 0.2–0.8，默认 0.5。数值越小越精确，越大越能容忍拼写偏差。</p></div>
                             <div class="rep-groupbox"><strong data-i18n="features.settings.menuTitle">菜单最近记录</strong><p data-i18n="features.settings.menuBody">菜单顶端可直接显示 1–5 条最近记录，其余记录按组浏览。</p></div>
+                            <div class="rep-groupbox"><label class="preview-toggle"><input type="checkbox" id="preview-sequential"><span data-i18n="prefs.sequential">启用顺序粘贴</span></label><p data-i18n="prefs.sequentialBody">默认关闭。开启并授权辅助功能后，可将主窗口选中的纯文本和 URL 依次粘贴。</p><p id="sequential-preview" role="status" data-i18n="prefs.sequentialOff">示例：顺序粘贴关闭，按通常方式取用记录。</p></div>
+                            <div class="rep-groupbox"><label class="preview-toggle"><input type="checkbox" id="preview-recent"><span data-i18n="prefs.recent">从最新复制开始依次粘贴</span></label><p data-i18n="prefs.recentBody">默认关闭。开启后，连续 ⌘V 从最近允许采集的纯文本开始倒序取用；新复制重置起点，手选队列优先。</p><p id="recent-preview" role="status" data-i18n="prefs.recentOff">示例：关闭时，连续粘贴仍使用当前剪贴板。</p></div>
+                            <div class="rep-groupbox"><strong data-i18n="prefs.menuSearch">始终显示菜单搜索框</strong><p data-i18n="prefs.menuSearchBody">默认在输入时显示，也可设为始终显示；输入 @ 可选择来源应用。</p></div>
                           </div>
                           <div class="rep-pane" role="tabpanel" tabindex="0" id="pane-Types" aria-labelledby="tab-Types" hidden>
   <h4 data-i18n="replica.navTypes">类型</h4>
@@ -486,6 +580,7 @@
                               <label class="preview-toggle"><input type="checkbox" id="exclude-safari"><span data-i18n="prefs.excludeSafari">排除 Safari</span></label>
                               <p role="status"><span id="capture-preview" data-i18n="prefs.recordSafari">示例：从 Safari 复制链接 → 加入历史</span></p>
                             </div>
+                            <div class="rep-groupbox"><strong data-i18n="prefs.textRules">文本排除规则</strong><p data-i18n="prefs.textRulesBody">按包含内容或正则表达式跳过后续采集。包含匹配区分大小写；不回查已有记录，也不检查图片取字。</p><label class="preview-toggle"><input type="checkbox" id="exclude-text"><span data-i18n="prefs.textRuleToggle">启用示例规则：包含「仅供内部」</span></label><p id="text-rule-preview" role="status" data-i18n="prefs.textRuleOff">示例：复制「仅供内部：评审草稿」→ 加入历史</p></div>
                           </div>
                           <div class="rep-pane" role="tabpanel" tabindex="0" id="pane-Shortcuts" aria-labelledby="tab-Shortcuts" hidden>
   <h4 data-i18n="replica.navShortcuts">快捷键</h4>
@@ -538,7 +633,7 @@
               </div>
             </div>
             <div class="privacy-grid">
-              <article><svg class="section-icon" aria-hidden="true"><use href="#i-slash"/></svg><div><h3 data-i18n="privacy.local.title">为私密内容留一道边界</h3><p data-i18n="privacy.local.body">可排除密码管理器等来源应用，也可跳过带有机密或临时标记的内容。</p></div></article>
+              <article><svg class="section-icon" aria-hidden="true"><use href="#i-slash"/></svg><div><h3 data-i18n="privacy.local.title">为私密内容留一道边界</h3><p data-i18n="privacy.local.body">排除来源应用、跳过带机密或临时标记的内容，也可按文本包含或正则规则过滤后续采集。规则不清理已有记录，也不检查图片取字。</p></div></article>
               <article><svg class="section-icon" aria-hidden="true"><use href="#i-doc"/></svg><div><h3 data-i18n="privacy.filter.title">Finder 文件保留引用</h3><p data-i18n="privacy.filter.body">换 Mac 时另行迁移原文件。剪贴板备份中保存的是文件引用。</p></div></article>
               <article><svg class="section-icon" aria-hidden="true"><use href="#i-box"/></svg><div><h3 data-i18n="privacy.backup.title">整库备份和恢复</h3><p data-i18n="privacy.backup.body">将未加密的备份保存在可信位置。恢复会整体替换历史、收藏和标签，操作前采页会备份当前资料库。</p></div></article>
             </div>
@@ -555,6 +650,7 @@
                 <a class="button button-light" href="assets/downloads/v0.1.0/ClipStash-0.1.0-0.1.0-arm64.zip" download data-i18n="download.zip">下载 ZIP</a>
               </div>
             </div>
+            <p class="download-feature-note" data-i18n="download.featureNote">本页新增功能展示对应当前开发版本；下方保留既有 0.1.0 预览包，尚未确认包含这些更新。</p>
             <details class="download-checksums" id="download-checksums">
               <summary data-i18n="download.checksumTitle">SHA-256 校验值</summary>
               <p data-i18n="download.checksumBody">在终端运行 shasum -a 256 文件名，并对照下方对应的校验值。结果不一致时请重新下载。</p>

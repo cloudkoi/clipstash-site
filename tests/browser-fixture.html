@@ -114,6 +114,117 @@
         await wait(80);
         check('copy failure feedback', doc.getElementById('copy-toast').textContent.includes('Copy failed'));
 
+        const menuDemo = doc.getElementById('menu-workflow');
+        check('menu editing demo is available', Boolean(menuDemo));
+        if (menuDemo) {
+          const editor = doc.getElementById('menu-editor');
+          const draft = doc.getElementById('edit-body');
+          const inputDraft = text => { draft.value = text; draft.dispatchEvent(new win.Event('input', { bubbles: true })); };
+          doc.getElementById('menu-item-text').click();
+          doc.getElementById('menu-edit').click();
+          check('menu action opens focused editor', !editor.hidden && doc.activeElement === draft);
+          check('locked records look unavailable while editing', [...doc.querySelectorAll('[data-menu-kind]')].filter(row => row.getAttribute('aria-pressed') === 'false').every(row => Number(win.getComputedStyle(row).opacity) < 1));
+          inputDraft('   ');
+          check('empty edit cannot save or copy', doc.getElementById('edit-save').disabled && doc.getElementById('edit-copy').disabled);
+          inputDraft('x'.repeat(65537));
+          check('oversized edit cannot save', doc.getElementById('edit-save').disabled);
+          inputDraft('<img src=x onerror=alert(1)>');
+          doc.getElementById('edit-save').click();
+          check('saved text renders literally', doc.getElementById('menu-preview').textContent === '<img src=x onerror=alert(1)>' && !doc.getElementById('menu-preview').querySelector('img'));
+          doc.getElementById('menu-edit').click();
+          inputDraft('Unsaved note');
+          doc.getElementById('edit-cancel').click();
+          check('dirty cancel asks before discarding', !doc.getElementById('edit-discard').hidden);
+          doc.getElementById('edit-keep').click();
+          check('keep editing retains draft', draft.value === 'Unsaved note' && !editor.hidden);
+          doc.getElementById('edit-cancel').click();
+          doc.getElementById('edit-discard-confirm').click();
+          check('discard preserves saved original', doc.getElementById('menu-preview').textContent === '<img src=x onerror=alert(1)>');
+          doc.getElementById('menu-item-url').click();
+          doc.getElementById('menu-edit').click();
+          inputDraft('https://developer.apple.com/documentation');
+          doc.querySelector('[data-lang="zh-CN"]').click();
+          check('language switch keeps user draft', draft.value === 'https://developer.apple.com/documentation');
+          doc.querySelector('[data-lang="en"]').click();
+          doc.getElementById('edit-copy').click();
+          await wait(0);
+          check('edit copy failure preserves draft', draft.value === 'https://developer.apple.com/documentation' && doc.getElementById('menu-feedback').textContent.includes('Copy failed'));
+          win.navigator.clipboard.writeText = async text => { win.__copiedText = text; };
+          doc.getElementById('edit-copy').click();
+          await wait(0);
+          check('copy draft does not save original', win.__copiedText === 'https://developer.apple.com/documentation' && !editor.hidden);
+          doc.getElementById('edit-save').click();
+          check('URL edit saves to preview', doc.getElementById('menu-preview').textContent === 'https://developer.apple.com/documentation');
+          doc.getElementById('menu-item-rich').click();
+          const richOriginal = doc.getElementById('menu-preview').textContent;
+          doc.getElementById('menu-edit').click();
+          check('rich editor explains conversion', !doc.getElementById('edit-rich-note').hidden && !doc.getElementById('edit-duplicate').hidden);
+          inputDraft('Plain text copy');
+          doc.getElementById('edit-duplicate').click();
+          check('plain copy leaves rich original intact', doc.getElementById('menu-preview').textContent === richOriginal && doc.getElementById('edit-copy-result').textContent === 'Plain text copy');
+          doc.getElementById('menu-edit').click();
+          inputDraft('Converted original');
+          doc.getElementById('edit-save').click();
+          doc.getElementById('menu-edit').click();
+          check('saving rich original converts it to plain text', doc.getElementById('edit-rich-note').hidden);
+          check('converted type is consistent in list and preview', doc.querySelector('#menu-item-rich small').textContent === 'Plain text' && doc.getElementById('menu-kind').textContent === 'Plain text');
+          doc.getElementById('edit-cancel').click();
+          doc.getElementById('menu-reset').click();
+          doc.getElementById('menu-item-url').focus();
+          doc.getElementById('menu-item-rich').focus();
+          doc.getElementById('menu-edit').focus();
+          doc.getElementById('menu-edit').click();
+          check('tabbing past records keeps the chosen clip', draft.value === 'Let’s review the interface drafts on Thursday afternoon.');
+          doc.getElementById('edit-cancel').click();
+        }
+        const batchDemo = doc.getElementById('batch-workflow');
+        check('batch demo is available', Boolean(batchDemo));
+        if (batchDemo) {
+          const choices = [...doc.querySelectorAll('[name="batch-item"]')];
+          choices.forEach(item => { if (item.checked) item.click(); });
+          check('empty batch disables actions', doc.getElementById('batch-copy').disabled && doc.getElementById('queue-start').disabled);
+          choices[2].click(); choices[0].click(); choices[1].click();
+          doc.getElementById('batch-copy').click();
+          await wait(0);
+          check('merge uses list order and plain text', win.__copiedText === 'Design review\nhttps://developer.apple.com/documentation/appkit\nBring this week’s interface drafts');
+          doc.querySelector('[name="batch-mode"][value="queue"]').click();
+          check('rich text cannot start queue', doc.getElementById('queue-start').disabled && !doc.getElementById('queue-rich-note').hidden && doc.getElementById('queue-status').hidden);
+          choices[2].click();
+          doc.getElementById('queue-start').click();
+          check('queue locks selection', choices.every(item => item.disabled));
+          doc.getElementById('queue-next').click();
+          check('first simulated paste', doc.getElementById('queue-slot-0').value === 'Design review' && doc.getElementById('queue-slot-1').value === '');
+          doc.querySelector('[data-lang="zh-CN"]').click();
+          check('queue content survives language switch', doc.getElementById('queue-slot-0').value === 'Design review');
+          doc.querySelector('[data-lang="en"]').click();
+          doc.getElementById('queue-next').click();
+          check('queue completes in order', doc.getElementById('queue-slot-1').value === 'https://developer.apple.com/documentation/appkit' && doc.getElementById('queue-next').disabled && choices.every(item => !item.disabled));
+          doc.getElementById('queue-start').click();
+          doc.getElementById('queue-stop').click();
+          check('queue can end without pasting', doc.getElementById('queue-next').disabled && choices.every(item => !item.disabled));
+          doc.getElementById('tab-General').click();
+          const pages = doc.querySelector('.prefs-pages');
+          pages.scrollTop = pages.scrollHeight;
+          const finalSetting = doc.querySelector('#pane-General .rep-groupbox:last-child');
+          const finalRect = finalSetting.getBoundingClientRect();
+          const pagesRect = pages.getBoundingClientRect();
+          check('last setting is reachable by scrolling its container', finalRect.top >= pagesRect.top && finalRect.bottom <= pagesRect.bottom + 1, JSON.stringify({ finalRect, pagesRect, height: pages.clientHeight, scrollHeight: pages.scrollHeight }));
+          doc.getElementById('preview-sequential').scrollIntoView({ block: 'center', behavior: 'instant' });
+          check('sequential preference is visible', doc.getElementById('preview-sequential').getBoundingClientRect().height > 0 && !doc.getElementById('pane-General').hidden);
+          doc.getElementById('preview-sequential').click();
+          check('sequential preference gives feedback', doc.getElementById('sequential-preview').textContent.includes('enabled'));
+          doc.getElementById('preview-recent').click();
+          check('recent paste preference gives feedback', doc.getElementById('recent-preview').textContent.includes('steps through'));
+          doc.getElementById('tab-Exclusions').click();
+          doc.getElementById('exclude-text').click();
+          check('text exclusion shows skipped capture', doc.getElementById('text-rule-preview').textContent.includes('Skipped'));
+          doc.querySelector('[name="batch-mode"][value="merge"]').click();
+          win.navigator.clipboard.writeText = async () => { throw new Error('denied'); };
+          doc.getElementById('batch-copy').click();
+          await wait(0);
+          check('merge copy failure retains selectable result', doc.getElementById('batch-feedback').textContent.includes('Copy failed') && doc.getElementById('batch-output').value.includes('Design review'));
+        }
+
         frame.style.width = '390px';
         await wait(250);
         win.dispatchEvent(new win.Event('resize'));
@@ -127,6 +238,32 @@
         navToggle.click();
         check('mobile menu opens', navToggle.getAttribute('aria-expanded') === 'true' && !doc.getElementById('mobile-nav').hidden);
         check('images loaded', [...doc.images].every((image) => image.complete && image.naturalWidth > 0));
+        if (menuDemo && batchDemo) {
+          doc.getElementById('menu-item-rich').click();
+          doc.getElementById('menu-edit').click();
+          for (const width of [320, 390, 768, 1440]) {
+            frame.style.width = width + 'px';
+            await wait(40);
+            for (const lang of ['zh-CN', 'en']) {
+              doc.querySelector('[data-lang="' + lang + '"]').click();
+              check('workflow width ' + width + ' ' + lang, ['menu-workflow', 'batch-workflow', 'menu-editor'].every(id => {
+                const element = doc.getElementById(id);
+                return element.scrollWidth <= element.clientWidth + 1;
+              }));
+            }
+          }
+          doc.getElementById('edit-cancel').click();
+          doc.getElementById('tab-Interface').click();
+          setAppearance('light');
+          const lightMenu = win.getComputedStyle(doc.querySelector('.native-menu')).backgroundColor;
+          const lightBatch = win.getComputedStyle(doc.querySelector('.batch-selection')).backgroundColor;
+          setAppearance('dark');
+          check('new demos follow dark appearance', win.getComputedStyle(doc.querySelector('.native-menu')).backgroundColor !== lightMenu && win.getComputedStyle(doc.querySelector('.batch-selection')).backgroundColor !== lightBatch);
+          setAppearance('light');
+          const ids = [...doc.querySelectorAll('[id]')].map(element => element.id);
+          check('unique document IDs', ids.length === new Set(ids).size);
+          check('controls point to existing panels', [...doc.querySelectorAll('[aria-controls]')].every(element => doc.getElementById(element.getAttribute('aria-controls'))));
+        }
       } catch (error) {
         checks.push({ name: 'fixture', pass: false, detail: error.message });
       }

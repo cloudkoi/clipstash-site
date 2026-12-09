@@ -64,6 +64,8 @@
     }
     try { window.localStorage.setItem('clipstash-language', language); } catch {}
     applyFilter();
+    refreshMenuDemo();
+    refreshBatchDemo();
   };
 
   const getClips = () => cards.map((element) => ({
@@ -148,6 +150,223 @@
     const copied = document.execCommand('copy');
     textarea.remove();
     if (!copied) throw new Error('Clipboard write failed');
+  };
+
+  const setMessage = (element, key) => {
+    element.dataset.i18n = key;
+    element.textContent = translations[language][key];
+  };
+
+  const setupMenuWorkflow = () => {
+    const demo = document.getElementById('menu-workflow');
+    const rows = [...demo.querySelectorAll('[data-menu-kind]')];
+    const inspector = document.getElementById('menu-inspector');
+    const editor = document.getElementById('menu-editor');
+    const preview = document.getElementById('menu-preview');
+    const draft = document.getElementById('edit-body');
+    const feedback = document.getElementById('menu-feedback');
+    const discard = document.getElementById('edit-discard');
+    const save = document.getElementById('edit-save');
+    const copy = document.getElementById('edit-copy');
+    const duplicate = document.getElementById('edit-duplicate');
+    const saved = { text: null, url: null, rich: null };
+    let kind = 'text';
+    let rich = true;
+    let initialDraft = '';
+    const value = () => saved[kind] ?? translations[language][`menu.${kind}`];
+    const clearFeedback = () => {
+      delete feedback.dataset.i18n;
+      feedback.textContent = '';
+    };
+    const validate = () => {
+      const invalid = !draft.value.trim() || new TextEncoder().encode(draft.value).length > 65536;
+      save.disabled = invalid;
+      copy.disabled = invalid;
+      duplicate.disabled = invalid;
+      document.getElementById('edit-validation').hidden = !invalid;
+      draft.setAttribute('aria-invalid', String(invalid));
+    };
+    const render = () => {
+      rows.forEach(row => row.setAttribute('aria-pressed', String(row.dataset.menuKind === kind)));
+      preview.textContent = value();
+      setMessage(document.querySelector('#menu-item-rich small'), rich ? 'replica.filterRich' : 'replica.filterText');
+      preview.classList.toggle('is-rich', kind === 'rich' && rich);
+      const typeKey = kind === 'rich' && rich ? 'replica.filterRich' : 'replica.filterText';
+      document.getElementById('menu-kind').textContent = kind === 'url' ? 'URL' : translations[language][typeKey];
+      document.getElementById('edit-rich-note').hidden = !(kind === 'rich' && rich);
+      duplicate.hidden = !(kind === 'rich' && rich);
+    };
+    const close = () => {
+      editor.hidden = true;
+      inspector.hidden = false;
+      discard.hidden = true;
+      rows.forEach(row => { row.disabled = false; });
+      document.getElementById('menu-reset').disabled = false;
+      render();
+      document.getElementById('menu-edit').focus({ preventScroll: true });
+    };
+    rows.forEach(row => {
+      const select = () => {
+        if (!editor.hidden) return;
+        kind = row.dataset.menuKind;
+        clearFeedback();
+        render();
+      };
+      row.addEventListener('click', select);
+      row.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') select(); });
+    });
+    document.getElementById('menu-copy').addEventListener('click', async () => {
+      try {
+        await writeClipboard(value());
+        setMessage(feedback, 'hero.copied');
+      } catch { setMessage(feedback, 'hero.copyFailed'); }
+    });
+    document.getElementById('menu-edit').addEventListener('click', () => {
+      initialDraft = value();
+      draft.value = initialDraft;
+      inspector.hidden = true;
+      editor.hidden = false;
+      rows.forEach(row => { row.disabled = true; });
+      document.getElementById('menu-reset').disabled = true;
+      clearFeedback();
+      validate();
+      render();
+      draft.focus({ preventScroll: true });
+    });
+    draft.addEventListener('input', validate);
+    save.addEventListener('click', () => {
+      saved[kind] = draft.value;
+      if (kind === 'rich') rich = false;
+      close();
+      setMessage(feedback, 'edit.saved');
+    });
+    duplicate.addEventListener('click', () => {
+      document.getElementById('edit-copy-result').textContent = draft.value;
+      document.getElementById('edit-copy-container').hidden = false;
+      close();
+      setMessage(feedback, 'edit.duplicated');
+    });
+    copy.addEventListener('click', async () => {
+      try {
+        await writeClipboard(draft.value);
+        setMessage(feedback, 'edit.copied');
+      } catch { setMessage(feedback, 'hero.copyFailed'); }
+    });
+    const cancel = () => {
+      if (draft.value === initialDraft) close();
+      else {
+        discard.hidden = false;
+        document.getElementById('edit-keep').focus({ preventScroll: true });
+      }
+    };
+    document.getElementById('edit-cancel').addEventListener('click', cancel);
+    document.getElementById('edit-keep').addEventListener('click', () => {
+      discard.hidden = true;
+      draft.focus({ preventScroll: true });
+    });
+    document.getElementById('edit-discard-confirm').addEventListener('click', close);
+    editor.addEventListener('keydown', event => {
+      if (event.isComposing) return;
+      if (event.key === 'Escape') { event.preventDefault(); cancel(); }
+      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !save.disabled) {
+        event.preventDefault();
+        save.click();
+      }
+    });
+    document.getElementById('menu-reset').addEventListener('click', () => {
+      Object.keys(saved).forEach(key => { saved[key] = null; });
+      kind = 'text';
+      rich = true;
+      document.getElementById('edit-copy-container').hidden = true;
+      clearFeedback();
+      render();
+    });
+    render();
+    return render;
+  };
+
+  const setupBatchWorkflow = () => {
+    const choices = [...document.querySelectorAll('[name="batch-item"]')];
+    const modes = [...document.querySelectorAll('[name="batch-mode"]')];
+    const output = document.getElementById('batch-output');
+    const copy = document.getElementById('batch-copy');
+    const start = document.getElementById('queue-start');
+    const next = document.getElementById('queue-next');
+    const stop = document.getElementById('queue-stop');
+    const status = document.getElementById('queue-status');
+    const feedback = document.getElementById('batch-feedback');
+    const slots = [document.getElementById('queue-slot-0'), document.getElementById('queue-slot-1')];
+    let queue = [];
+    let position = 0;
+    let active = false;
+    let statusKey = 'batch.ready';
+    const selected = () => choices.filter(choice => choice.checked);
+    const text = choice => translations[language][choice.value === 'url' ? 'menu.url' : `batch.${choice.value}`];
+    const render = () => {
+      const selection = selected();
+      output.value = selection.map(text).join('\n');
+      copy.disabled = !selection.length;
+      const hasRich = selection.some(choice => choice.value === 'rich');
+      start.disabled = active || !selection.length || hasRich;
+      document.getElementById('queue-rich-note').hidden = !hasRich;
+      choices.forEach(choice => { choice.disabled = active; });
+      next.disabled = !active;
+      stop.disabled = !active;
+      status.hidden = !active && hasRich;
+      status.textContent = active
+        ? translations[language]['batch.remaining'].replace('{count}', queue.length - position)
+        : translations[language][statusKey];
+      const merge = modes.find(mode => mode.checked).value === 'merge';
+      document.getElementById('batch-merge-panel').hidden = !merge;
+      document.getElementById('batch-queue-panel').hidden = merge;
+    };
+    const clearFeedback = () => {
+      delete feedback.dataset.i18n;
+      feedback.textContent = '';
+    };
+    choices.forEach(choice => choice.addEventListener('change', () => {
+      statusKey = 'batch.ready';
+      slots.forEach(slot => { slot.value = ''; });
+      clearFeedback();
+      render();
+    }));
+    modes.forEach(mode => mode.addEventListener('change', () => {
+      active = false;
+      statusKey = 'batch.ready';
+      slots.forEach(slot => { slot.value = ''; });
+      clearFeedback();
+      render();
+    }));
+    copy.addEventListener('click', async () => {
+      try {
+        await writeClipboard(output.value);
+        setMessage(feedback, 'batch.copied');
+      } catch { setMessage(feedback, 'batch.failed'); }
+    });
+    start.addEventListener('click', () => {
+      queue = selected().map(text);
+      position = 0;
+      active = true;
+      slots.forEach(slot => { slot.value = ''; });
+      render();
+      next.focus({ preventScroll: true });
+    });
+    next.addEventListener('click', () => {
+      slots[position].value = queue[position];
+      position++;
+      active = position < queue.length;
+      statusKey = 'batch.done';
+      render();
+      if (!active) start.focus({ preventScroll: true });
+    });
+    stop.addEventListener('click', () => {
+      active = false;
+      statusKey = 'batch.stopped';
+      render();
+      start.focus({ preventScroll: true });
+    });
+    render();
+    return render;
   };
 
   const setupImageExample = () => {
@@ -343,6 +562,14 @@
       example.dataset.i18n = key;
       example.textContent = translations[language][key];
     });
+    for (const [id, outputId, off, on] of [
+      ['preview-sequential', 'sequential-preview', 'prefs.sequentialOff', 'prefs.sequentialOn'],
+      ['preview-recent', 'recent-preview', 'prefs.recentOff', 'prefs.recentOn'],
+      ['exclude-text', 'text-rule-preview', 'prefs.textRuleOff', 'prefs.textRuleOn'],
+    ]) {
+      const control = document.getElementById(id);
+      control.addEventListener('change', () => setMessage(document.getElementById(outputId), control.checked ? on : off));
+    }
     const tabs = [...preview.querySelectorAll('[role="tab"]')];
     const shortcuts = document.querySelectorAll('[data-pref-jump]');
     const pages = preview.querySelector('.prefs-pages');
@@ -479,6 +706,8 @@
       document.getElementById(link.dataset.demoControl).click();
     });
   });
+  const refreshMenuDemo = setupMenuWorkflow();
+  const refreshBatchDemo = setupBatchWorkflow();
   languageButtons.forEach((button) => button.addEventListener('click', () => applyLanguage(button.dataset.lang)));
   applyLanguage(initialLanguage(), false);
   setupSearchAndCopy();
