@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f5f7">
-  <meta name="description" content="ClipStash（采页）是本地优先的 macOS 剪贴板管理器：菜单栏查找与编辑、多条合并复制、顺序粘贴、收藏标签与本机 OCR。">
+  <meta name="description" content="采页（ClipStash）是本地优先的 macOS 剪贴板管理器，支持菜单栏编辑、收藏快捷调用、合并复制、顺序粘贴和本机图片取字。">
   <meta property="og:title" content="ClipStash · 采页">
   <meta property="og:description" content="复制过的内容，需要时随手找回">
   <meta property="og:type" content="website">
@@ -16,10 +16,10 @@
   <title>ClipStash · 采页 — 复制过的内容，随手找回</title>
   <link rel="icon" href="assets/icon.webp" type="image/webp">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=20261210c">
-  <script defer src="content.js?v=20261210c"></script>
-  <script defer src="site-core.js?v=20261210c"></script>
-  <script defer src="app.js?v=20261210c"></script>
+  <link rel="stylesheet" href="styles.css?v=20261226c">
+  <script defer src="content.js?v=20261226c"></script>
+  <script defer src="site-core.js?v=20261226c"></script>
+  <script defer src="app.js?v=20261226c"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -97,7 +97,7 @@
           <div><strong>ClipStash</strong><span data-i18n="hero.kind">Mac 菜单栏剪贴板</span></div>
         </div>
         <h1 class="reveal"><span data-i18n="hero.title1">刚才复制的，</span><span class="muted-title" data-i18n="hero.title2">随手找回</span></h1>
-        <p class="hero-body reveal" data-i18n="hero.body">从菜单栏找回刚才的内容，直接修改文字或链接。几条资料可以合并复制，也能排好队依次粘贴，让下一步更顺手。</p>
+        <p class="hero-body reveal" data-i18n="hero.body">从菜单栏找回文字和链接，随手改好。几条资料可以合并复制或依次粘贴。常用回复存进收藏，输入触发词就能调出。</p>
         <div class="hero-actions reveal">
           <a class="button button-dark" href="#clip-search"><svg class="shell-icon" aria-hidden="true"><use href="#i-search"/></svg><span data-i18n="hero.primary">试试搜索</span></a>
           <a class="button button-light" href="#menu-workflow"><span data-i18n="menu.nav">菜单栏编辑</span><span aria-hidden="true">↓</span></a>
@@ -108,16 +108,26 @@
 
       <div class="demo-panel">
         <div class="hero-demo reveal">
-        <div class="demo-window">
-          <div class="demo-toolbar">
+        <div class="demo-window workspace">
+          <div class="ws-side">
             <span class="traffic-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="demo-label" data-i18n="hero.local">示例内容库</span>
-            <span class="shortcut"><kbd>⌘⇧V</kbd><span data-i18n="hero.shortcut">打开历史</span></span>
+            <strong><img src="assets/icon.webp" width="26" height="26" alt=""><span data-i18n="replica.appName">采页</span></strong>
+            <a href="#clip-search" class="chosen"><svg class="shell-icon" aria-hidden="true"><use href="#i-clip"/></svg><span data-i18n="replica.scopeClipboard">剪贴板</span></a>
+            <a href="#quick-insert"><svg class="shell-icon" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="mac.favorites">收藏</span></a>
+            <small><span data-i18n="ui.types">支持的类型</span></small>
+            <button type="button" data-type="all" aria-pressed="true"><svg class="shell-icon" aria-hidden="true"><use href="#i-cards"/></svg><span data-i18n="replica.filterAll">全部</span></button>
+            <button type="button" data-type="replica.filterText" aria-pressed="false"><svg class="shell-icon" aria-hidden="true"><use href="#i-doc"/></svg><span data-i18n="replica.filterText">纯文本</span></button>
+            <button type="button" data-type="replica.filterImage" aria-pressed="false"><svg class="shell-icon" aria-hidden="true"><use href="#i-image"/></svg><span data-i18n="replica.filterImage">图像</span></button>
+            <button type="button" data-type="hero.tagUrl" aria-pressed="false"><svg class="shell-icon" aria-hidden="true"><use href="#i-globe"/></svg>URL</button>
+            <a class="ws-guide" href="#workflow"><svg class="shell-icon" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="ui.guide">使用指引</span></a>
+            <a href="#settings"><svg class="shell-icon" aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n="replica.prefs">偏好设置</span></a>
           </div>
+          <div class="ws-list">
+          <div class="ws-head"><strong id="ws-heading">全部</strong><a href="#batch-workflow"><svg class="shell-icon" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="ui.select">多选</span></a></div>
           <div class="demo-search-wrap">
             <div class="demo-search">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-              <input id="clip-search" type="search" autocomplete="off" placeholder="搜索历史、收藏，或输入 @应用" data-i18n-placeholder="hero.searchPlaceholder" data-i18n-aria="hero.searchPlaceholder" aria-label="搜索历史、收藏，或输入 @应用" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="source-suggestions">
+              <input id="clip-search" type="search" autocomplete="off" placeholder="搜索" data-i18n-placeholder="ui.search" data-i18n-aria="hero.searchPlaceholder" aria-label="搜索或输入 @" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="source-suggestions">
             </div>
             <div class="source-suggestions" id="source-suggestions" role="listbox" aria-label="选择来源应用" data-i18n-aria="hero.sourceSuggestions" hidden>
               <button id="source-safari" type="button" role="option" aria-selected="false" data-source="safari"><span class="suggestion-icon source-safari"><svg class="shell-icon" aria-hidden="true"><use href="#i-globe"/></svg></span><span data-i18n="hero.sourceSafari">Safari</span></button>
@@ -126,36 +136,59 @@
             </div>
           </div>
           <div class="clip-list" id="clip-list">
-            <article class="clip-card clip-card-featured safari-card" data-clip data-source="safari">
+            <article class="clip-card" data-clip data-kind="hero.tagUrl" data-source="safari">
               <div class="source-icon source-safari" aria-hidden="true"><svg class="shell-icon" aria-hidden="true"><use href="#i-globe"/></svg></div>
-              <div class="clip-content">
-                <div class="clip-source"><span data-i18n="hero.sourceSafari">Safari</span><i></i><span data-i18n="hero.today">今天 10:24</span></div>
-                <p class="clip-title" data-i18n="hero.urlTitle">https://developer.apple.com/documentation/appkit</p>
-                <p class="clip-sub" data-i18n="hero.urlHost">developer.apple.com</p>
-              </div>
+              <button type="button" class="clip-content" aria-pressed="false">
+                <span class="clip-source"><span data-i18n="hero.sourceSafari">Safari</span><i></i><span data-i18n="hero.today">今天 10:24</span></span>
+                <span class="clip-title" data-i18n="hero.urlTitle">https://developer.apple.com/documentation/appkit</span>
+                <span class="clip-sub" data-i18n="hero.urlHost">developer.apple.com</span>
+              </button>
               <div class="clip-side"><span class="tag tag-url" data-i18n="hero.tagUrl">URL</span><button class="copy-button" type="button" aria-label="复制这条内容" data-i18n-aria="hero.copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
             </article>
 
-            <article class="clip-card" data-clip data-source="notes">
+            <article class="clip-card" data-clip data-kind="replica.filterText" data-source="notes">
               <div class="source-icon source-notes" aria-hidden="true"><svg class="shell-icon" aria-hidden="true"><use href="#i-doc"/></svg></div>
-              <div class="clip-content">
-                <div class="clip-source"><span data-i18n="hero.sourceNotes">备忘录</span><i></i><span data-i18n="hero.yesterday">昨天 18:42</span></div>
-                <p class="clip-title" data-i18n="hero.quoteTitle">把复杂的问题拆成小步骤。</p>
-                <p class="clip-sub" data-i18n="hero.quoteSub">已存入收藏 · 可编辑副本</p>
-              </div>
+              <button type="button" class="clip-content" aria-pressed="false">
+                <span class="clip-source"><span data-i18n="hero.sourceNotes">备忘录</span><i></i><span data-i18n="hero.yesterday">昨天 18:42</span></span>
+                <span class="clip-title" data-i18n="hero.quoteTitle">把复杂的问题拆成小步骤。</span>
+                <span class="clip-sub" data-i18n="hero.quoteSub">已存入收藏 · 可编辑副本</span>
+              </button>
               <div class="clip-side"><span class="tag tag-quote" data-i18n="hero.tagQuotes">#quotes</span><svg class="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2-5.7-3-5.7 3 1.1-6.2-4.5-4.4 6.3-.9z"/></svg><button class="copy-button" type="button" aria-label="复制这条内容" data-i18n-aria="hero.copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
             </article>
 
-            <article class="clip-card" data-clip data-source="finder">
+            <article class="clip-card" data-clip data-kind="replica.filterImage" data-source="finder">
               <div class="source-icon source-finder" aria-hidden="true"><svg class="shell-icon" aria-hidden="true"><use href="#i-image"/></svg></div>
-              <div class="clip-content">
-                <div class="clip-source"><span data-i18n="hero.sourceFinder">Finder</span><i></i><span data-i18n="hero.yesterday">昨天 18:42</span></div>
-                <p class="clip-title" data-i18n="hero.fileTitle">主窗口参考.png</p>
-                <p class="clip-sub" data-i18n="hero.fileMeta">图片 · 2368 × 1404</p>
-              </div>
-              <div class="clip-side"><div class="file-thumb"><img src="assets/main-window-light.webp" alt=""></div><button class="copy-button" type="button" aria-label="复制这条内容" data-i18n-aria="hero.copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
+              <button type="button" class="clip-content" aria-pressed="false">
+                <span class="clip-source"><span data-i18n="hero.sourceFinder">Finder</span><i></i><span data-i18n="hero.yesterday">昨天 18:42</span></span>
+                <span class="clip-title" data-i18n="hero.fileTitle">主窗口参考.png</span>
+                <span class="clip-sub" data-i18n="hero.fileMeta">图片 · 1759 × 960</span>
+              </button>
+              <div class="clip-side"><button class="copy-button" type="button" aria-label="复制文件名" data-i18n-aria="ui.copyName"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
             </article>
             <div class="demo-empty" id="demo-empty" hidden data-i18n="hero.noResults">没有匹配的内容</div>
+          </div>
+            <div class="ws-foot">
+              <span><span id="ws-count">3</span> <span data-i18n="ui.clips">条剪贴记录</span></span>
+              <select id="ws-filter" aria-label="来源应用" data-i18n-aria="ui.source">
+                <option value="" data-i18n="ui.allSources">全部应用</option>
+                <option value="safari">Safari</option>
+                <option value="notes" data-i18n="hero.sourceNotes">备忘录</option>
+                <option value="finder">Finder</option>
+              </select>
+            </div>
+          </div>
+          <div class="ws-inspector">
+            <div class="ws-head ws-tools">
+              <button type="button" id="ws-copy"><svg class="shell-icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="menu.copy">复制</span></button>
+              <a href="#quick-insert"><svg class="shell-icon" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="mac.favorites">收藏</span></a>
+            </div>
+            <div id="ws-detail">
+              <strong id="ws-title"></strong>
+              <small class="ws-meta"><span id="ws-kind"></span> · <span id="ws-source"></span> · <span id="ws-time"></span></small>
+              <div id="ws-value" tabindex="-1"></div>
+              <div id="ws-image" hidden><img src="assets/main-window-light.webp?v=20261226c" alt=""></div>
+              <small class="ws-hint"><span data-i18n="ui.double">双击复制</span></small>
+            </div>
           </div>
           <div class="demo-footer demo-examples">
             <span data-i18n="hero.demoHint">试搜</span>
@@ -176,6 +209,7 @@
         <a href="#capabilities"><svg class="shell-icon" aria-hidden="true"><use href="#i-cards"/></svg><span data-i18n="capabilities.title">功能一览</span></a>
         <a href="#menu-workflow"><svg class="shell-icon" aria-hidden="true"><use href="#i-doc"/></svg><span data-i18n="menu.nav">菜单栏编辑</span></a>
         <a href="#workflow"><svg class="shell-icon" aria-hidden="true"><use href="#i-panel"/></svg><span data-i18n="nav.workflow">使用场景</span></a>
+        <a href="#quick-insert"><svg class="shell-icon" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="quick.nav">收藏快捷调用</span></a>
         <a href="#batch-workflow"><svg class="shell-icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="batch.nav">多条复用</span></a>
         <a href="#image-text"><svg class="shell-icon" aria-hidden="true"><use href="#i-image"/></svg><span data-i18n="image.nav">截图取字</span></a>
         <a href="#settings"><svg class="shell-icon" aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n="guide.settings">偏好设置</span></a>
@@ -211,7 +245,7 @@
               </div>
               <div class="cap-caption">
                 <h3 data-i18n="capabilities.find">按来源，找回那一条</h3>
-                <p data-i18n="capabilities.findBody">输入 @ 选择来源，再加关键词。模糊模式下完整拼音优先于近似匹配；版本号按字面查找，混合数字查询避免误命中更长的数字串。</p>
+                <p data-i18n="capabilities.findBody">记得在哪个应用里复制过？输入 @ 选择来源，再加关键词。比如 @Safari AppKit，只查 Safari 里的相关记录。</p>
                 <a href="#clip-search" data-search-example="@"><span data-i18n="capabilities.searchLink">试试来源搜索</span><span aria-hidden="true">→</span></a>
               </div>
             </article>
@@ -226,21 +260,21 @@
               </div>
               <div class="cap-caption">
                 <h3 data-i18n="capabilities.read">打开预览，只取需要的部分</h3>
-                <p data-i18n="capabilities.readBody">在列表或卡片里按空格，阅读长文、复制选段或查看原图。截图可在本机提取文字，再用图中的词找回图片。</p>
+                <p data-i18n="capabilities.readBody">选中记录，在右侧阅读正文、查看来源或复制内容。按空格放大预览，截图中的文字也能在本机识别和搜索。</p>
                 <a href="#image-text"><span data-i18n="capabilities.previewLink">体验截图取字</span><span aria-hidden="true">→</span></a>
               </div>
             </article>
             <article class="cap-tile">
               <div class="cap-stage cap-stage-reuse">
                 <div class="cap-favorite">
-                  <div><strong data-i18n="capabilities.saved">周四的评审邀请</strong><svg aria-hidden="true"><use href="#i-star"/></svg></div><span class="cap-lines" aria-hidden="true"></span>
+                  <div><strong data-i18n="capabilities.saved">周四的评审邀请</strong><svg aria-hidden="true"><use href="#i-star"/></svg></div><code>#review　⇥</code>
                   <div class="cap-tags"><span><svg aria-hidden="true"><use href="#i-tag"/></svg><span data-i18n="capabilities.tagWork">工作</span></span><span><svg aria-hidden="true"><use href="#i-tag"/></svg><span data-i18n="capabilities.tagMail">邮件</span></span></div>
                 </div>
               </div>
               <div class="cap-caption">
-                <h3 data-i18n="capabilities.reuse">把常用内容留在收藏里</h3>
-                <p data-i18n="capabilities.reuseBody">把回复存成独立副本，编辑内容、添加多个标签。取用时可保留格式或转为纯文本，也可授权自动粘贴回原应用。</p>
-                <a href="#workflow" data-demo-control="show-favorites"><span data-i18n="capabilities.reuseLink">查看收藏场景</span><span aria-hidden="true">→</span></a>
+                <h3 data-i18n="capabilities.reuse">用触发词调出常用回复</h3>
+                <p data-i18n="capabilities.reuseBody">把评审邀请存进收藏，设置触发词 review。下次输入 #review，确认候选就能插入整段邀请。</p>
+                <a href="#quick-insert" data-trial="#review"><span data-i18n="capabilities.reuseLink">试试快捷调用</span><span aria-hidden="true">→</span></a>
               </div>
             </article>
             <article class="cap-tile">
@@ -263,14 +297,14 @@
             <div class="menu-stage-bar"><span class="mac-apple" aria-hidden="true"></span><strong data-i18n="hero.sourceNotes">备忘录</strong><span class="menu-stage-brand"><img src="assets/icon.webp" alt="ClipStash" width="18" height="18"></span></div>
             <div class="menu-workspace">
               <div class="native-menu" role="group" aria-label="示例菜单记录" data-i18n-aria="batch.select">
-                <button type="button" id="menu-item-text" class="native-record" data-menu-kind="text" aria-pressed="true"><span class="native-type" aria-hidden="true">Aa</span><span><strong data-i18n="menu.textTitle">评审邀请</strong><small data-i18n="replica.filterText">纯文本</small></span><kbd>⌘1</kbd></button>
+                <button type="button" id="menu-item-text" class="native-record" data-menu-kind="text" aria-pressed="true"><svg class="shell-icon" aria-hidden="true"><use href="#i-doc"/></svg><span><strong data-i18n="menu.textTitle">评审邀请</strong><small data-i18n="replica.filterText">纯文本</small></span><kbd>⌘1</kbd></button>
                 <button type="button" id="menu-item-url" class="native-record" data-menu-kind="url" aria-pressed="false"><svg aria-hidden="true"><use href="#i-globe"/></svg><span><strong data-i18n="menu.urlTitle">AppKit 开发文档</strong><small>Safari · URL</small></span><kbd>⌘2</kbd></button>
                 <button type="button" id="menu-item-rich" class="native-record" data-menu-kind="rich" aria-pressed="false"><svg aria-hidden="true"><use href="#i-doc"/></svg><span><strong data-i18n="menu.richTitle">会议准备事项</strong><small data-i18n="replica.filterRich">富文本</small></span><kbd>⌘3</kbd></button>
                 <div class="native-separator"></div>
                 <a href="#workflow" class="native-command"><svg aria-hidden="true"><use href="#i-clip"/></svg><span data-i18n="menu.history">更多历史记录</span><span aria-hidden="true">›</span></a>
                 <a href="#workflow" data-demo-control="show-favorites" class="native-command"><svg aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="mac.favorites">收藏</span><span aria-hidden="true">›</span></a>
                 <div class="native-separator"></div>
-                <a href="#workflow" class="native-command"><span data-i18n="mac.mainWindow">主窗口</span></a>
+                <a href="#clip-search" class="native-command"><span data-i18n="mac.mainWindow">主窗口</span></a>
                 <span class="native-command native-decoration" data-i18n="mac.clearHistory">清空历史</span>
                 <span class="native-command native-decoration" data-i18n="mac.pauseCapture">暂停采集</span>
                 <a href="#settings" class="native-command"><span data-i18n="mac.preferences">偏好设置…</span><kbd>⌘,</kbd></a>
@@ -280,11 +314,11 @@
               <div class="menu-detail">
                 <div id="menu-inspector" class="native-inspector">
                   <p id="menu-preview" class="menu-preview"></p>
-                  <p class="menu-metadata"><span id="menu-kind"></span><span data-i18n="hero.sourceNotes">备忘录</span><span data-i18n="hero.today">今天 10:24</span></p>
+                  <p class="menu-metadata"><span id="menu-kind"></span><span id="menu-source" data-i18n="hero.sourceNotes">备忘录</span><span data-i18n="hero.today">今天 10:24</span></p>
                   <div class="native-separator"></div>
                   <button type="button" id="menu-copy"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="menu.copy">复制</span></button>
                   <button type="button" id="menu-edit"><svg aria-hidden="true"><use href="#i-doc"/></svg><span data-i18n="menu.edit">编辑</span></button>
-                  <a href="#workflow"><svg aria-hidden="true"><use href="#i-panel"/></svg><span data-i18n="menu.show">在主窗口显示</span></a>
+                  <a href="#clip-search" id="menu-show"><svg aria-hidden="true"><use href="#i-panel"/></svg><span data-i18n="menu.show">在主窗口显示</span></a>
                 </div>
                 <div id="menu-editor" class="native-editor" hidden>
                   <div class="editor-title"><span class="traffic-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong data-i18n="edit.title">编辑内容</strong></div>
@@ -334,11 +368,11 @@
                     </div>
                     <kbd class="paste-shortcut">⌘V</kbd>
                     <div class="mac-menu feature-menu">
-                      <div class="mac-menu-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span data-i18n="mac.search">搜索历史与收藏…</span></div>
-                      <div class="mac-menu-item"><span class="mac-menu-glyph">Aa</span><span class="mac-menu-text"><strong data-i18n="hero.quoteTitle">把复杂的问题拆成小步骤。</strong><small><span data-i18n="hero.sourceNotes">备忘录</span> · <span data-i18n="hero.yesterday">昨天 18:42</span></small></span><kbd>⌘1</kbd></div>
-                      <div class="mac-menu-item return-selection"><span class="mac-menu-glyph">🔗</span><span class="mac-menu-text"><strong data-i18n="hero.urlTitle">https://developer.apple.com/documentation/appkit</strong><small>Safari · <span data-i18n="hero.today">今天 10:24</span></small></span></div>
+                      <div class="mac-menu-item"><svg class="shell-icon" aria-hidden="true"><use href="#i-doc"/></svg><span class="mac-menu-text"><strong data-i18n="hero.quoteTitle">把复杂的问题拆成小步骤。</strong><small><span data-i18n="hero.sourceNotes">备忘录</span> · <span data-i18n="hero.yesterday">昨天 18:42</span></small></span><kbd>⌘1</kbd></div>
+                      <div class="mac-menu-item return-selection"><svg class="shell-icon" aria-hidden="true"><use href="#i-globe"/></svg><span class="mac-menu-text"><strong data-i18n="hero.urlTitle">https://developer.apple.com/documentation/appkit</strong><small>Safari · <span data-i18n="hero.today">今天 10:24</span></small></span><kbd>⌘2</kbd></div>
                       <div class="mac-menu-separator"></div>
-                      <div class="mac-menu-item"><span class="mac-menu-glyph">☆</span><span class="mac-menu-label" data-i18n="mac.favorites">收藏</span><span class="mac-menu-chevron">›</span></div>
+                      <div class="mac-menu-item"><span class="mac-menu-label" data-i18n="menu.history">更多历史记录</span><span class="mac-menu-chevron">›</span></div>
+                      <div class="mac-menu-item"><svg class="shell-icon" aria-hidden="true"><use href="#i-star"/></svg><span class="mac-menu-label" data-i18n="mac.favorites">收藏</span><span class="mac-menu-chevron">›</span></div>
                       <div class="mac-menu-item"><span class="mac-menu-label" data-i18n="mac.mainWindow">主窗口</span></div>
                       <div class="mac-menu-item"><span class="mac-menu-label" data-i18n="mac.clearHistory">清空历史</span></div>
                       <div class="mac-menu-item"><span class="mac-menu-label" data-i18n="mac.pauseCapture">暂停采集</span></div>
@@ -350,47 +384,41 @@
             <article class="story-step" id="story-view-1" hidden>
               <div class="story-copy">
                 <p>
-                  <span data-i18n="story.text1">记得来源就从应用找起。输入 @ 选中 Safari，再搜 AppKit，历史里只留下这次需要的参考文档。</span>
+                  <span data-i18n="story.text1">左侧按类型筛选，中间输入 @Safari AppKit，右侧就能预览选中的链接，确认来源后再复制。</span>
                 </p>
               </div>
               <figure class="scene">
                   <div class="mac-desktop">
                     <div class="mac-menubar"><span class="mac-apple"></span><strong>ClipStash</strong><span class="mac-menubar-items" data-i18n="replica.osMenubarApp">文件 编辑 显示 窗口</span><span class="mac-menubar-status"><img src="assets/icon.webp" alt="" width="15" height="15"><span data-i18n="replica.osClock">周六 10:24</span></span></div>
-                    <div class="mac-window mac-window-main">
-                      <div class="replica">
-                        <div class="rep-toolbar">
-                          <span class="traffic-lights"><i></i><i></i><i></i></span>
-                          <svg class="rep-glyph"><use href="#i-sidebar"/></svg>
-                          <strong data-i18n="replica.appName">采页</strong>
-                          <span class="rep-spacer"></span>
-                          <span class="rep-scope" data-i18n="replica.scopeClipboard">剪贴板</span>
-                          <span class="rep-search"><svg><use href="#i-search"/></svg><span>@Safari AppKit</span></span>
-                          <span class="rep-segment"><span class="is-on"><svg><use href="#i-list"/></svg><span data-i18n="replica.viewList">列表</span></span><span><svg><use href="#i-cards"/></svg><span data-i18n="replica.viewCards">卡片</span></span></span>
-                        </div>
-                        <div class="rep-body">
-                          <aside class="rep-side">
-                            <span class="rep-side-item is-on"><svg><use href="#i-clip"/></svg><span data-i18n="replica.scopeClipboard">剪贴板</span><em>12</em></span>
-                            <span class="rep-side-item"><svg><use href="#i-star"/></svg><span data-i18n="mac.favorites">收藏</span><em>5</em></span>
-                          </aside>
-                          <div class="rep-content">
-                            <div class="rep-chips">
-                              <span class="is-on" data-i18n="replica.filterAll">全部</span>
-                              <span data-i18n="replica.filterText">纯文本</span>
-                              <span data-i18n="replica.filterRich">富文本</span>
-                              <span data-i18n="replica.filterImage">图像</span>
-                              <span>URL</span>
-                              <span data-i18n="replica.filterFile">文件</span>
-                              <svg class="rep-sort"><use href="#i-sort"/></svg>
-                            </div>
-                            <div class="rep-list">
-                              <p class="rep-group" data-i18n="replica.groupToday">今天</p>
-                              <div class="rep-record"><svg class="rep-glyph"><use href="#i-globe"/></svg><div class="rep-record-text"><strong>AppKit</strong><p>developer.apple.com/documentation/appkit</p></div><svg class="rep-copy"><use href="#i-copy"/></svg></div>
-                              <div class="rep-row"><svg class="rep-glyph"><use href="#i-globe"/></svg><div><strong>NSWindow</strong><p>developer.apple.com/documentation/appkit/nswindow</p></div></div>
-                              <div class="rep-row"><svg class="rep-glyph"><use href="#i-globe"/></svg><div><strong>NSMenu</strong><p>developer.apple.com/documentation/appkit/nsmenu</p></div></div>
-                            </div>
-                            <div class="rep-status"><span>Safari · URL</span><span class="rep-status-right" data-i18n="replica.statusHints">悬停查看信息 · 空格预览 · 双击复制</span></div>
-                          </div>
-                        </div>
+                    <div class="workspace ws-story">
+                      <div class="ws-side">
+                        <span class="traffic-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <strong><img src="assets/icon.webp" width="26" height="26" alt=""><span data-i18n="replica.appName">采页</span></strong>
+                        <a href="#clip-search" class="chosen"><svg class="shell-icon" aria-hidden="true"><use href="#i-clip"/></svg><span data-i18n="replica.scopeClipboard">剪贴板</span></a>
+                        <a href="#quick-insert"><svg class="shell-icon" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="mac.favorites">收藏</span></a>
+                        <small><span data-i18n="ui.types">支持的类型</span></small>
+                        <div><svg class="shell-icon" aria-hidden="true"><use href="#i-cards"/></svg><span data-i18n="replica.filterAll">全部</span></div>
+                        <div><svg class="shell-icon" aria-hidden="true"><use href="#i-doc"/></svg><span data-i18n="replica.filterText">纯文本</span></div>
+                        <div><svg class="shell-icon" aria-hidden="true"><use href="#i-doc"/></svg><span data-i18n="replica.filterRich">富文本</span></div>
+                        <div><svg class="shell-icon" aria-hidden="true"><use href="#i-image"/></svg><span data-i18n="replica.filterImage">图像</span></div>
+                        <div><svg class="shell-icon" aria-hidden="true"><use href="#i-globe"/></svg>URL</div>
+                        <div><svg class="shell-icon" aria-hidden="true"><use href="#i-box"/></svg><span data-i18n="replica.filterFile">文件</span></div>
+                        <a class="ws-guide" href="#workflow"><svg class="shell-icon" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="ui.guide">使用指引</span></a>
+                        <a href="#settings"><svg class="shell-icon" aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n="replica.prefs">偏好设置</span></a>
+                      </div>
+                      <div class="ws-list">
+                        <div class="ws-head"><span data-i18n="replica.filterAll">全部</span><svg class="shell-icon" aria-hidden="true"><use href="#i-sort"/></svg><svg class="shell-icon" aria-hidden="true"><use href="#i-check"/></svg></div>
+                        <div class="ws-field"><svg class="shell-icon" aria-hidden="true"><use href="#i-search"/></svg>@Safari AppKit</div>
+                        <div class="ws-row chosen"><svg class="shell-icon" aria-hidden="true"><use href="#i-globe"/></svg><div><strong><span data-i18n="menu.urlTitle">AppKit 开发文档</span></strong><small>Safari · URL</small></div></div><div class="ws-row"><svg class="shell-icon" aria-hidden="true"><use href="#i-globe"/></svg><div><strong>NSWindow | AppKit</strong><small>Safari · URL</small></div></div><div class="ws-row"><svg class="shell-icon" aria-hidden="true"><use href="#i-globe"/></svg><div><strong>AppKit · WWDC</strong><small>Safari · URL</small></div></div>
+                        <small><span>3 <span data-i18n="ui.clips">条剪贴记录</span></span><span><span data-i18n="ui.allSources">全部应用</span> ﹀</span></small>
+                      </div>
+                      <div class="ws-inspector">
+                        <div class="ws-head ws-tools"><svg class="shell-icon" aria-hidden="true"><use href="#i-copy"/></svg><svg class="shell-icon" aria-hidden="true"><use href="#i-doc"/></svg><svg class="shell-icon" aria-hidden="true"><use href="#i-star"/></svg><svg class="shell-icon" aria-hidden="true"><use href="#i-panel"/></svg><svg class="shell-icon" aria-hidden="true"><use href="#i-box"/></svg></div>
+                        <strong class="ws-title"><span data-i18n="hero.urlTitle">https://developer.apple.com/documentation/appkit</span></strong>
+                        <small>URL · Safari · <span data-i18n="hero.today">今天 10:24</span></small>
+                        <p><span data-i18n="hero.urlTitle">https://developer.apple.com/documentation/appkit</span></p>
+                        <a class="ws-open" href="https://developer.apple.com/documentation/appkit" target="_blank" rel="noopener"><span data-i18n="ui.openLink">打开链接</span> ↗</a>
+                        <small><span data-i18n="ui.keysHint">空格进入内容 · Esc 返回列表 · 双击复制</span></small>
                       </div>
                     </div>
                   </div>
@@ -399,55 +427,78 @@
             <article class="story-step" id="story-view-2" hidden>
               <div class="story-copy">
                 <p>
-                  <span data-i18n="story.text2">为这篇文档加上 AppKit 标签。下次按 ⌘⇧B 打开收藏，就能把同一个链接用到下一份笔记里。</span>
+                  <span data-i18n="story.text2">把链接加入收藏，填上触发词 docs，添加 AppKit 标签并保存。在下方试用区输入 #docs，就能调出这篇文档。</span>
                 </p>
               </div>
               <figure class="scene">
                   <div class="mac-desktop">
                     <div class="mac-menubar"><span class="mac-apple"></span><strong>ClipStash</strong><span class="mac-menubar-items" data-i18n="replica.osMenubarApp">文件 编辑 显示 窗口</span><span class="mac-menubar-status"><img src="assets/icon.webp" alt="" width="15" height="15"><span data-i18n="replica.osClock">周六 10:24</span></span></div>
-                    <div class="mac-window mac-window-favorites">
-                      <div class="replica">
-                        <div class="rep-toolbar">
-                          <span class="traffic-lights"><i></i><i></i><i></i></span>
-                          <span class="rep-viewtoggle"><span class="is-on"><svg><use href="#i-cards"/></svg></span><span><svg><use href="#i-sidebar"/></svg></span></span>
-                          <strong data-i18n="replica.appName">采页</strong>
-                          <span class="rep-spacer"></span>
-                          <span class="rep-scope" data-i18n="mac.favorites">收藏</span>
-                        </div>
-                        <div class="rep-body">
-                          <aside class="rep-side">
-                            <span class="rep-side-item"><svg><use href="#i-clip"/></svg><span data-i18n="replica.scopeClipboard">剪贴板</span><em>12</em></span>
-                            <span class="rep-side-item is-on"><svg><use href="#i-star"/></svg><span data-i18n="mac.favorites">收藏</span><em>2</em></span>
-                          </aside>
-                          <div class="rep-content">
-                            <div class="rep-tabs">
-                              <span class="is-on" data-i18n="replica.tabAll">全部收藏</span>
-                              <span data-i18n="replica.tabUntagged">未标记</span>
-                              <span class="rep-tabsep"></span>
-                              <span class="rep-tagchip">#AppKit</span>
-                            </div>
-                            <div class="rep-cards">
-                              <div class="rep-card is-on">
-                                <strong>AppKit</strong>
-                                <p>developer.apple.com/documentation/appkit</p>
-                                <div class="rep-card-footer"><span class="rep-tagchip">#AppKit</span><svg class="rep-check"><use href="#i-check"/></svg></div>
-                                <svg class="rep-star"><use href="#i-star"/></svg>
-                              </div>
-                              <div class="rep-card">
-                                <strong data-i18n="story.replyTitle">评审邀请</strong>
-                                <p data-i18n="story.replyBody">请带上本周的界面草稿，周四下午一起过一遍。</p>
-                                <div class="rep-card-footer"><span class="rep-tagchip" data-i18n="story.replyTag">工作</span><span class="rep-tagchip" data-i18n="story.mailTag">邮件</span></div>
-                                <svg class="rep-star"><use href="#i-star"/></svg>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                    <div class="workspace ws-story">
+                      <div class="ws-side">
+                        <span class="traffic-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <strong><img src="assets/icon.webp" width="26" height="26" alt=""><span data-i18n="replica.appName">采页</span></strong>
+                        <a href="#clip-search"><svg class="shell-icon" aria-hidden="true"><use href="#i-clip"/></svg><span data-i18n="replica.scopeClipboard">剪贴板</span></a>
+                        <a href="#quick-insert" class="chosen"><svg class="shell-icon" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="mac.favorites">收藏</span></a>
+                        <div class="chosen"><svg class="shell-icon" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="replica.tabAll">全部收藏</span></div>
+                        <div><svg class="shell-icon" aria-hidden="true"><use href="#i-tag"/></svg><span data-i18n="replica.tabUntagged">未标记</span></div>
+                        <div><svg class="shell-icon" aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="ui.suggest">建议收藏</span></div>
+                        <small><span data-i18n="ui.tags">标签</span></small>
+                        <div><svg class="shell-icon" aria-hidden="true"><use href="#i-tag"/></svg>AppKit</div>
+                        <a class="ws-trigger" href="#settings" data-demo-control="tab-Favorites"><span data-i18n="quick.nav">收藏快捷调用</span> · <span data-i18n="ui.off">已关闭</span></a>
+                        <a class="ws-guide" href="#workflow"><svg class="shell-icon" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="ui.guide">使用指引</span></a>
+                        <a href="#settings"><svg class="shell-icon" aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n="replica.prefs">偏好设置</span></a>
                       </div>
+                      <div class="ws-list">
+                        <div class="ws-head"><span data-i18n="replica.tabAll">全部收藏</span><svg class="shell-icon" aria-hidden="true"><use href="#i-sort"/></svg>＋</div>
+                        <div class="ws-field"><svg class="shell-icon" aria-hidden="true"><use href="#i-search"/></svg><span data-i18n="ui.searchFav">搜索标题、触发词或正文</span></div>
+                        <div class="ws-row chosen"><svg class="shell-icon" aria-hidden="true"><use href="#i-globe"/></svg><div><strong><span data-i18n="menu.urlTitle">AppKit 开发文档</span></strong><small>developer.apple.com · #docs</small></div></div><div class="ws-row"><svg class="shell-icon" aria-hidden="true"><use href="#i-doc"/></svg><div><strong><span data-i18n="menu.textTitle">评审邀请</span></strong><small><span data-i18n="menu.text">周四下午，一起过一遍界面草稿。</span></small></div></div>
+                        <small><span>2 <span data-i18n="ui.favorites">条收藏</span></span><span><span data-i18n="ui.allSources">全部应用</span> ﹀</span></small>
+                      </div>
+                      <div class="ws-inspector"><div class="ws-head"><span data-i18n="ui.detail">收藏详情</span><svg class="shell-icon" aria-hidden="true"><use href="#i-copy"/></svg> ··· <b><span data-i18n="edit.save">保存</span></b></div>
+              <strong><svg class="shell-icon" aria-hidden="true"><use href="#i-globe"/></svg><span data-i18n="menu.urlTitle">AppKit 开发文档</span></strong><small>URL · Safari · <span data-i18n="ui.uses">已取用 3 次</span></small>
+              <label><span data-i18n="ui.trigger">触发词</span></label><div class="ws-field"><b>#</b> docs</div>
+              <label><span data-i18n="edit.body">正文</span></label><div class="ws-field"><span data-i18n="hero.urlTitle">https://developer.apple.com/documentation/appkit</span></div>
+              <label><span data-i18n="ui.tags">标签</span></label><div class="ws-tags"><span class="ws-tag">AppKit ×</span><span>＋ <span data-i18n="ui.addTag">添加标签</span></span></div>
+              <a href="#quick-insert" class="ws-trial" data-trial="#docs"><svg class="shell-icon" aria-hidden="true"><use href="#i-key"/></svg><span data-i18n="ui.trial">快捷调用试用</span>　<span data-i18n="ui.try">试用 #docs</span><code>#docs</code></a></div>
                     </div>
                   </div>
               </figure>
             </article>
           </div>
+        </section>
+        <section id="quick-insert" aria-labelledby="quick-heading">
+          <header class="workflow-heading">
+            <span class="demo-topic" data-i18n="quick.nav">收藏快捷调用</span>
+            <h2 id="quick-heading" data-i18n="quick.title">用触发词插入常用内容</h2>
+            <p data-i18n="quick.body">选一条收藏，试用区会填入它的触发词。按 Tab、回车或点击候选插入正文。你也可以在一段话末尾输入 #review 或 #docs。</p>
+          </header>
+          <div class="workflow-modes" role="group" aria-labelledby="quick-heading">
+            <label><input type="radio" name="trial-item" value="#review" checked><span data-i18n="menu.textTitle">评审邀请</span></label>
+            <label><input type="radio" name="trial-item" value="#docs"><span data-i18n="menu.urlTitle">AppKit 开发文档</span></label>
+          </div>
+          <div class="trial-frame">
+          <div class="trial-summary">
+            <strong><svg class="shell-icon" aria-hidden="true"><use href="#i-doc"/></svg><span data-i18n="menu.textTitle">评审邀请</span></strong>
+            <small><span data-i18n="replica.filterText">纯文本</span> · <span data-i18n="hero.sourceNotes">备忘录</span></small>
+            <div><span data-i18n="ui.trigger">触发词</span><code>#review</code></div>
+            <p><span data-i18n="menu.text">周四下午，一起过一遍界面草稿。</span></p>
+            <span class="ws-tag"><span data-i18n="story.replyTag">工作</span></span>
+          </div>
+          <div class="quick-trial">
+            <div class="quick-toolbar">
+              <label for="quick-input" data-i18n="quick.label">试用区 · 仅在本页生效</label>
+              <button type="button" class="small-button" id="quick-expand" aria-expanded="false" aria-controls="quick-input"><span data-i18n="ui.expand">展开试用区</span></button><button type="button" class="small-button" id="quick-reset" data-i18n="menu.reset">重置示例</button>
+            </div>
+            <textarea id="quick-input" rows="2" spellcheck="false" autocapitalize="off" placeholder="#review">#review</textarea>
+            <button type="button" id="quick-choice" aria-controls="quick-input">
+              <svg class="shell-icon" aria-hidden="true"><use href="#i-star"/></svg>
+              <span><strong data-i18n="menu.textTitle">评审邀请</strong><span data-i18n="menu.text">周四下午，一起过一遍界面草稿。</span></span>
+              <kbd>Tab</kbd>
+            </button>
+            <p id="quick-result" role="status"></p>
+          </div>
+          </div>
+          <p class="workflow-note" data-i18n="quick.note">在采页的收藏页试用无需授权。跨应用使用时，在「偏好设置 → 收藏」开启快捷调用，并授予输入监控和辅助功能权限。</p>
         </section>
         <section class="batch-workflow" id="batch-workflow" aria-labelledby="batch-heading">
           <header class="workflow-heading"><span class="demo-topic" data-i18n="batch.nav">多条复用</span><h2 id="batch-heading" data-i18n="batch.title">几次复制，一气呵成</h2><p data-i18n="batch.body">主窗口多选后，把零散资料合成一段，或把文字和链接排好队，依次粘贴到目标应用。</p></header>
@@ -455,20 +506,26 @@
             <label><input type="radio" name="batch-mode" value="merge" checked aria-controls="batch-merge-panel"><span data-i18n="batch.merge">合并复制</span></label>
             <label><input type="radio" name="batch-mode" value="queue" aria-controls="batch-queue-panel"><span data-i18n="batch.queue">顺序粘贴</span></label>
           </div>
+          <div class="batch-header"><span class="traffic-lights" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="replica.scopeClipboard">剪贴板</span></div>
           <div class="batch-grid">
             <fieldset class="batch-selection"><legend data-i18n="batch.select">选择示例记录</legend>
               <label class="batch-record"><input type="checkbox" name="batch-item" value="text" checked><span><strong data-i18n="batch.text">设计评审</strong><small data-i18n="replica.filterText">纯文本</small></span><svg aria-hidden="true"><use href="#i-doc"/></svg></label>
               <label class="batch-record"><input type="checkbox" name="batch-item" value="url" checked><span><strong>AppKit</strong><small>URL</small></span><svg aria-hidden="true"><use href="#i-globe"/></svg></label>
               <label class="batch-record"><input type="checkbox" name="batch-item" value="rich"><span><strong data-i18n="batch.rich">请带上本周的界面草稿</strong><small data-i18n="replica.filterRich">富文本</small></span><svg aria-hidden="true"><use href="#i-doc"/></svg></label>
             </fieldset>
+            <div class="batch-bar">
+              <strong id="batch-selected"></strong>
+              <button type="button" class="small-button is-primary" id="batch-copy" data-i18n="batch.copy">复制合并结果</button>
+              <button type="button" class="small-button is-primary" id="queue-start" data-i18n="batch.start">开始一轮</button>
+            </div>
             <div class="batch-output-panel">
-              <div id="batch-merge-panel"><label for="batch-output" data-i18n="batch.result">合并后的纯文本</label><textarea id="batch-output" rows="5" readonly></textarea><button type="button" class="small-button is-primary" id="batch-copy" data-i18n="batch.copy">复制合并结果</button><p class="workflow-note" data-i18n="batch.mergeNote">按列表顺序换行合并，支持纯文本、URL 和富文本。应用内单次合并输入与输出各限 8 MiB。</p></div>
+              <div id="batch-merge-panel"><label for="batch-output" data-i18n="batch.result">合并后的纯文本</label><textarea id="batch-output" rows="5" readonly></textarea><p class="workflow-note" data-i18n="batch.mergeNote">按列表顺序换行合并，支持纯文本、URL 和富文本。应用内单次合并输入与输出各限 8 MiB。</p></div>
               <div id="batch-queue-panel" hidden>
                 <p class="workflow-note" data-i18n="batch.simulation">网页表单模拟 · 不接管系统粘贴，也不操作其他应用。</p>
                 <label for="queue-slot-0" data-i18n="batch.slot1">示例表单 · 第一项</label><input id="queue-slot-0" readonly>
                 <label for="queue-slot-1" data-i18n="batch.slot2">示例表单 · 第二项</label><input id="queue-slot-1" readonly>
                 <p id="queue-rich-note" class="workflow-note" data-i18n="batch.richNote" hidden>取消选择富文本后，即可开始顺序粘贴示例。</p>
-                <div class="editor-actions"><button type="button" class="small-button is-primary" id="queue-start" data-i18n="batch.start">开始一轮</button><button type="button" class="small-button" id="queue-next" data-i18n="batch.next" disabled>模拟粘贴下一条</button><button type="button" class="small-button" id="queue-stop" data-i18n="batch.stop" disabled>结束这一轮</button></div>
+                <div class="editor-actions"><button type="button" class="small-button" id="queue-next" data-i18n="batch.next" disabled>模拟粘贴下一条</button><button type="button" class="small-button" id="queue-stop" data-i18n="batch.stop" disabled>结束这一轮</button></div>
                 <p id="queue-status" class="workflow-feedback" role="status"></p>
               </div>
             </div>
@@ -480,10 +537,11 @@
           <div class="image-explainer">
             <span class="demo-topic" data-i18n="image.nav">截图取字</span>
             <h2 id="image-title" data-i18n="image.title">复制图中的会议地点</h2>
-            <p data-i18n="image.body">在完整菜单中悬停截图，点「取字」，或从操作菜单提取图片文字，即可在 Mac 上识别。试试切到「文字」，把这张邀请上的会议地点复制出来。</p>
+            <p data-i18n="image.body">在主窗口选中截图，点「提取文字」。这里用已识别的邀请示范。切到「文字」可复制地点，也能编辑后复制为新记录。网页示例只在本页保留。</p>
             <p class="image-search-note"><svg aria-hidden="true"><use href="#i-search"/></svg><span data-i18n="image.find">下次搜「云杉」，就能凭图里的字找回原图。</span></p>
           </div>
           <div class="image-example">
+            <div class="image-top"><span class="traffic-lights" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="ui.image">图片预览</span></div>
             <div class="image-tools">
               <span class="image-filename"><svg aria-hidden="true"><use href="#i-image"/></svg><span data-i18n="image.filename">评审邀请.png</span></span>
               <div class="image-modes" role="group" aria-labelledby="image-title">
@@ -491,17 +549,28 @@
                 <label><input name="image-view" type="radio" value="text" aria-controls="image-result"><span data-i18n="image.text">文字</span></label>
               </div>
             </div>
-            <div class="image-paper" id="image-original">
+            <div id="image-original"><div class="zoom-bar"><button id="zoom-out" type="button" data-i18n-aria="ui.zoomOut" aria-label="缩小">−</button><output id="zoom-value">100%</output><button id="zoom-in" type="button" data-i18n-aria="ui.zoomIn" aria-label="放大">＋</button></div><div class="image-viewport"><div class="image-paper">
               <div class="invite-date"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span data-i18n="image.when">周四 · 14:30</span></div>
               <strong data-i18n="image.meeting">设计评审</strong>
               <span class="invite-room" data-i18n="image.room">云杉会议室 · 302</span>
             </div>
+            </div></div>
             <div class="image-transcript" id="image-result" hidden>
+              <div id="image-lines">
               <p data-i18n="image.when">周四 · 14:30</p>
               <p data-i18n="image.meeting">设计评审</p>
               <p class="recognized-room"><mark data-i18n="image.room">云杉会议室 · 302</mark></p>
-              <button type="button" class="image-copy"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="image.copy">复制会议地点</span></button>
+              </div>
+              <textarea id="image-draft" rows="4" data-i18n-aria="ui.edit" aria-label="编辑文字" hidden></textarea>
+              <div class="image-actions">
+              <button type="button" class="small-button" id="image-edit"><span data-i18n="ui.edit">编辑文字</span></button>
+              <button type="button" class="small-button" id="image-all"><span data-i18n="ui.copyAll">复制全部文字</span></button>
+              <button type="button" class="small-button" id="image-cancel" hidden><span data-i18n="edit.cancel">取消</span></button>
+              <button type="button" class="small-button is-primary" id="image-add" hidden><span data-i18n="ui.add">复制并新增</span></button>
+              <button type="button" class="small-button image-copy"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="image.copy">复制会议地点</span></button>
+              </div>
               <span class="image-feedback" role="status"></span>
+              <details id="image-record" hidden><summary><span data-i18n="ui.saved">新增记录</span></summary><p></p></details>
             </div>
           </div>
         </section>
@@ -511,6 +580,7 @@
             <p data-i18n="features.settings.body">从一个设置开始，在预览窗口里试试它的效果。</p>
             <div class="settings-actions">
               <button type="button" data-pref-jump="tab-Interface" aria-controls="pane-Interface" aria-pressed="true"><svg class="section-icon" aria-hidden="true"><use href="#i-palette"/></svg><span data-i18n="features.settings.appearanceJump">更改外观</span><span aria-hidden="true">→</span></button>
+              <button type="button" data-pref-jump="tab-Favorites" aria-controls="pane-Favorites" aria-pressed="false"><svg class="shell-icon" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="quick.nav">收藏快捷调用</span><span aria-hidden="true">→</span></button>
               <button type="button" data-pref-jump="tab-Exclusions" aria-controls="pane-Exclusions" aria-pressed="false"><svg class="section-icon" aria-hidden="true"><use href="#i-slash"/></svg><span data-i18n="features.settings.exclusionJump">排除应用</span><span aria-hidden="true">→</span></button>
               <button type="button" data-pref-jump="tab-General" aria-controls="pane-General" aria-pressed="false"><svg class="section-icon" aria-hidden="true"><use href="#i-clip"/></svg><span data-i18n="prefs.workflowJump">设置顺序粘贴</span><span aria-hidden="true">→</span></button>
             </div>
@@ -520,25 +590,31 @@
                     <div class="mac-menubar"><span class="mac-apple"></span><strong>ClipStash</strong><span class="mac-menubar-items" data-i18n="replica.osMenubarApp">文件 编辑 显示 窗口</span><span class="mac-menubar-status"><img src="assets/icon.webp" alt="" width="15" height="15"><span data-i18n="replica.osClock">周六 10:24</span></span></div>
                     <div class="mac-window mac-window-settings">
                       <div class="replica">
-                        <div class="rep-toolbar">
-                          <span class="traffic-lights"><i></i><i></i><i></i></span>
-                          <strong data-i18n="replica.appName">采页</strong>
-                          <span class="rep-spacer"></span>
-                          <strong class="rep-prefs-title" data-i18n="replica.prefs">偏好设置</strong>
-                          <span class="rep-search"><svg><use href="#i-search"/></svg><span data-i18n="replica.searchSettings">搜索设置</span></span>
-                        </div>
                         <div class="rep-body">
-                          <div class="rep-side rep-nav" role="tablist" aria-labelledby="preferences-title">
+                          <div class="pref-rail">
+                            <span class="traffic-lights"><i></i><i></i><i></i></span>
+                            <strong><img src="assets/icon.webp" alt="" width="26" height="26"><span data-i18n="replica.appName">采页</span></strong>
+                            <div class="rep-side rep-nav" role="tablist" aria-labelledby="preferences-title">
                             <button type="button" class="rep-side-item" role="tab" id="tab-General" aria-controls="pane-General" aria-selected="false" tabindex="-1"><svg><use href="#i-gear"/></svg><span data-i18n="replica.navGeneral">通用</span></button>
                             <button type="button" class="rep-side-item is-on" role="tab" id="tab-Interface" aria-controls="pane-Interface" aria-selected="true" tabindex="0"><svg><use href="#i-panel"/></svg><span data-i18n="replica.navInterface">界面</span></button>
                             <button type="button" class="rep-side-item" role="tab" id="tab-Types" aria-controls="pane-Types" aria-selected="false" tabindex="-1"><svg><use href="#i-tag"/></svg><span data-i18n="replica.navTypes">类型</span></button>
+                            <button type="button" class="rep-side-item" role="tab" id="tab-Favorites" aria-controls="pane-Favorites" aria-selected="false" tabindex="-1"><svg class="shell-icon" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="mac.favorites">收藏</span></button>
                             <button type="button" class="rep-side-item" role="tab" id="tab-Exclusions" aria-controls="pane-Exclusions" aria-selected="false" tabindex="-1"><svg><use href="#i-slash"/></svg><span data-i18n="replica.navExclusions">排除</span></button>
                             <button type="button" class="rep-side-item" role="tab" id="tab-Shortcuts" aria-controls="pane-Shortcuts" aria-selected="false" tabindex="-1"><svg><use href="#i-key"/></svg><span data-i18n="replica.navShortcuts">快捷键</span></button>
                             <button type="button" class="rep-side-item" role="tab" id="tab-Backup" aria-controls="pane-Backup" aria-selected="false" tabindex="-1"><svg><use href="#i-box"/></svg><span data-i18n="replica.navBackup">备份与恢复</span></button>
                             <button type="button" class="rep-side-item" role="tab" id="tab-About" aria-controls="pane-About" aria-selected="false" tabindex="-1"><svg><use href="#i-info"/></svg><span data-i18n="replica.navAbout">关于</span></button>
-                            <button type="button" class="rep-side-item" role="tab" id="tab-Manual" aria-controls="pane-Manual" aria-selected="false" tabindex="-1"><svg><use href="#i-book"/></svg><span data-i18n="replica.navManual">使用手册</span></button>
+
                           </div>
-                          <div class="prefs-pages">
+                          <details class="pref-help"><summary><svg class="shell-icon" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="ui.help">帮助</span></summary>
+                            <div><a href="#workflow"><span data-i18n="ui.guide">使用指引</span> ↗</a><a href="#download"><span data-i18n="ui.keys">快捷键一览</span> ↗</a>
+                            <strong><span data-i18n="ui.faq">常见问题</span></strong><details><summary><span data-i18n="ui.q">如何在其他应用中使用触发词？</span></summary><p><span data-i18n="quick.note">在采页的收藏页试用无需授权。跨应用使用时，在「偏好设置 → 收藏」开启快捷调用，并授予输入监控和辅助功能权限。</span></p></details></div>
+                          </details>
+                            <a href="#clip-search">← <span data-i18n="ui.back">返回主窗口</span></a>
+                          </div>
+                          <div class="pref-content">
+                            <div class="rep-toolbar"><strong id="pref-title">界面</strong><input type="search" id="pref-search" placeholder="搜索设置" data-i18n-placeholder="replica.searchSettings" data-i18n-aria="replica.searchSettings" aria-label="搜索设置"></div>
+                            <div class="prefs-pages">
+                          <p id="pref-empty" hidden data-i18n="hero.noResults">没有匹配的内容</p>
                           <div class="rep-pane" role="tabpanel" tabindex="0" id="pane-Interface" aria-labelledby="tab-Interface">
                             <div><h4 data-i18n="replica.paneTitle">界面</h4><p data-i18n="replica.paneDesc">让采页适应你的工作环境。</p></div>
                             <div class="rep-groupbox">
@@ -564,7 +640,7 @@
                           <div class="rep-pane" role="tabpanel" tabindex="0" id="pane-General" aria-labelledby="tab-General" hidden>
   <h4 data-i18n="replica.navGeneral">通用</h4>
                             <div class="rep-groupbox"><strong><span data-i18n="prefs.general0">历史容量</span></strong><p><span data-i18n="prefs.general0Body">普通历史可保留 1–500 条。超出上限时先清理最早的记录，收藏独立保存。</span></p></div>
-                            <div class="rep-groupbox"><strong data-i18n="prefs.general1">搜索匹配</strong><p data-i18n="features.settings.matchBody">阈值可设为 0.2–0.8，默认 0.5。数值越小越精确，越大越能容忍拼写偏差。</p></div>
+                            <div class="rep-groupbox"><strong data-i18n="prefs.general1">搜索匹配</strong><p data-i18n="features.settings.matchBody">阈值可设为 0.2–0.8，默认 0.5。数值越小越精确，越大越能容忍拼写偏差。</p><label class="threshold"><input type="range" min="0.2" max="0.8" step="0.1" value="0.5" id="threshold" aria-label="搜索匹配" data-i18n-aria="prefs.general1"><output for="threshold">0.5</output></label></div>
                             <div class="rep-groupbox"><strong data-i18n="features.settings.menuTitle">菜单最近记录</strong><p data-i18n="features.settings.menuBody">菜单顶端可直接显示 1–5 条最近记录，其余记录按组浏览。</p></div>
                             <div class="rep-groupbox"><label class="preview-toggle"><input type="checkbox" id="preview-sequential"><span data-i18n="prefs.sequential">启用顺序粘贴</span></label><p data-i18n="prefs.sequentialBody">默认关闭。开启并授权辅助功能后，可将主窗口选中的纯文本和 URL 依次粘贴。</p><p id="sequential-preview" role="status" data-i18n="prefs.sequentialOff">示例：顺序粘贴关闭，按通常方式取用记录。</p></div>
                             <div class="rep-groupbox"><label class="preview-toggle"><input type="checkbox" id="preview-recent"><span data-i18n="prefs.recent">从最新复制开始依次粘贴</span></label><p data-i18n="prefs.recentBody">默认关闭。开启后，连续 ⌘V 从最近允许采集的纯文本开始倒序取用；新复制重置起点，手选队列优先。</p><p id="recent-preview" role="status" data-i18n="prefs.recentOff">示例：关闭时，连续粘贴仍使用当前剪贴板。</p></div>
@@ -598,16 +674,22 @@
   <h4 data-i18n="replica.navAbout">关于</h4>
                             <div class="rep-groupbox"><strong><span data-i18n="prefs.about0">ClipStash · 采页</span></strong><p><span data-i18n="prefs.about0Body">原生 macOS 剪贴板管理器</span></p></div>
                           </div>
-                          <div class="rep-pane" role="tabpanel" tabindex="0" id="pane-Manual" aria-labelledby="tab-Manual" hidden>
-  <h4 data-i18n="replica.navManual">使用手册</h4>
-                            <div class="rep-groupbox"><strong><span data-i18n="prefs.manual0">快速上手</span></strong><p><span data-i18n="prefs.manual0Body">打开菜单栏历史，输入 @ 选择来源应用，再输入关键词。</span></p></div>
-                            <div class="rep-groupbox"><strong><span data-i18n="prefs.manual1">复用常用内容</span></strong><p><span data-i18n="prefs.manual1Body">把记录存入收藏后，可以编辑副本并添加标签。</span></p></div>
+                          <div class="rep-pane" role="tabpanel" tabindex="0" id="pane-Favorites" aria-labelledby="tab-Favorites" hidden>
+                            <h4><span data-i18n="mac.favorites">收藏</span></h4>
+                            <div class="rep-groupbox"><strong><span data-i18n="ui.recommend">收藏建议</span></strong><p><span data-i18n="ui.recommendBody">经常取用的内容会出现在「建议收藏」中，你可以检查正文、添加标签，再决定是否保存。</span></p></div>
+                            <div class="rep-groupbox">
+                              <strong><span data-i18n="quick.nav">收藏快捷调用</span></strong>
+                              <label class="preview-toggle"><input type="checkbox" id="preview-trigger"><span data-i18n="ui.enable">输入前缀显示收藏候选</span></label>
+                              <p id="trigger-example" role="status" data-i18n="ui.disabled">跨应用调用已关闭，仍可在收藏页试用。</p>
+                              <a href="#quick-insert" data-trial="#review"><span data-i18n="capabilities.reuseLink">试试快捷调用</span> →</a>
+                            </div>
                           </div>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
+          </div>
           </figure>
         </section>
 
@@ -644,24 +726,25 @@
           <div class="download-card reveal">
             <div class="download-main">
               <img src="assets/icon.webp" alt="" width="76" height="76">
-              <div><h2 data-i18n="start.title">快速上手</h2><p data-i18n="download.version">预览版 0.1.1</p><span data-i18n="download.requirement">macOS 12+ · Apple Silicon</span></div>
+              <div><h2 data-i18n="start.title">快速上手</h2><p data-i18n="download.version">预览版 0.1.2</p><span data-i18n="download.requirement">macOS 12+ · Apple Silicon</span></div>
               <div class="download-actions">
-                <a class="button button-dark" href="assets/downloads/v0.1.1/ClipStash-0.1.1-0.1.1-arm64.dmg" download data-i18n="download.dmg">下载 DMG</a>
-                <a class="button button-light" href="assets/downloads/v0.1.1/ClipStash-0.1.1-0.1.1-arm64.zip" download data-i18n="download.zip">下载 ZIP</a>
+                <a class="button button-dark" href="assets/downloads/v0.1.2/ClipStash-0.1.2-0.1.2-arm64.dmg" download data-i18n="download.dmg">下载 DMG</a>
+                <a class="button button-light" href="assets/downloads/v0.1.2/ClipStash-0.1.2-0.1.2-arm64.zip" download data-i18n="download.zip">下载 ZIP</a>
               </div>
             </div>
-            <p class="download-feature-note" data-i18n="download.featureNote">本页展示的菜单栏编辑、合并复制、顺序粘贴和文本排除规则，均已包含在 0.1.1 预览包中。</p>
+            <div class="download-status"><span class="status-dot"></span><span data-i18n="download.signing">临时签名 · 尚未经过 Apple 公证</span></div>
+            <p class="download-feature-note" data-i18n="download.featureNote">新版加入了交互式使用指引。收藏可根据标题建议触发词，支持展开试用区检查长文。图片预览统一了复制操作和结果提示，打开大型收藏菜单和再次打开主窗口也更快了。</p>
             <details class="download-checksums" id="download-checksums">
               <summary data-i18n="download.checksumTitle">SHA-256 校验值</summary>
               <p data-i18n="download.checksumBody">在终端运行 shasum -a 256 文件名，并对照下方对应的校验值。结果不一致时请重新下载。</p>
               <dl>
-                <div><dt>DMG</dt><dd><code>c63a14ed0dfc6fe6e6cb3b093f79da312d2e8d8b7dc84310c99cc02b269880f7</code></dd></div>
-                <div><dt>ZIP</dt><dd><code>9b7c11869d4f4a30dcf817a553d8993f8b212dc70c8477f99829d0bf8f7e3de0</code></dd></div>
+                <div><dt>DMG</dt><dd><code>c04812bfea3c551a1c23f00558eb5b5da7e00cff153413351535c8c722b21380</code></dd></div>
+                <div><dt>ZIP</dt><dd><code>3eeaba6cf8b8e840f47799181a9cb29bf0313391179e81b4e1ad12b7f4590654</code></dd></div>
               </dl>
             </details>
             <ol class="download-details start-steps">
               <li><svg class="section-icon" aria-hidden="true"><use href="#i-box"/></svg><h3 data-i18n="download.installTitle">安装到 Mac</h3><p data-i18n="download.installBody">打开 DMG 或解压 ZIP，将采页拖入「应用程序」。首次启动若受阻，可在系统安全设置中批准。</p></li>
-              <li><svg class="section-icon" aria-hidden="true"><use href="#i-copy"/></svg><h3 data-i18n="start.first">留下两条记录</h3><p data-i18n="start.firstBody">在 Safari 复制一个网址，再到备忘录复制一行文字。两条记录都会出现在菜单栏历史中。</p></li>
+              <li><svg class="section-icon" aria-hidden="true"><use href="#i-copy"/></svg><h3 data-i18n="start.first">留下两条记录</h3><p data-i18n="start.firstBody">跟着「使用指引」熟悉菜单栏，再从 Safari 复制一个网址、从备忘录复制一行文字。</p></li>
               <li><svg class="section-icon" aria-hidden="true"><use href="#i-clip"/></svg><h3 data-i18n="start.paste">贴回先前的网址</h3><p data-i18n="start.pasteBody">打开历史，选中刚才的网址。回到备忘录，按 ⌘V 粘贴。</p></li>
             </ol>
             <div class="start-keys">
@@ -672,7 +755,6 @@
                 <div><dt data-i18n="start.preview">在主窗口预览选中项</dt><dd><kbd data-i18n="start.space">空格</kbd></dd></div>
               </dl>
             </div>
-            <div class="download-status"><span class="status-dot"></span><span data-i18n="download.signing">临时签名 · 尚未经过 Apple 公证</span></div>
           </div>
         </section>
 

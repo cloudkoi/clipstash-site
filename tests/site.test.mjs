@@ -67,7 +67,15 @@ test('the download buttons offer only the two installers with matching checksums
   const html = read('index.html');
   const files = [...html.matchAll(/href="(assets\/downloads\/[^"]+)" download/g)].map((match) => match[1]);
   assert.deepEqual(files.map((path) => path.split('.').at(-1)), ['dmg', 'zip']);
+  const version = files[0].match(/^assets\/downloads\/v(\d+\.\d+\.\d+)\//)?.[1];
+  assert.ok(version, 'downloads must use a versioned directory');
+  const labels = translations();
+  for (const dictionary of Object.values(labels)) {
+    assert.equal(dictionary['download.version'].split(' ').at(-1), version);
+  }
+  assert.ok(html.includes('data-i18n="download.version">' + labels['zh-CN']['download.version'] + '<'));
   for (const path of files) {
+    assert.ok(path.startsWith('assets/downloads/v' + version + '/ClipStash-' + version + '-'));
     const format = path.split('.').at(-1).toUpperCase();
     const bytes = readFileSync(new URL(path, `file://${root}`));
     const digest = createHash('sha256').update(bytes).digest('hex');

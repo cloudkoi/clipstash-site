@@ -40,6 +40,46 @@
         check('stable bilingual navigation', navRects() === englishNav);
         check('Chinese heading', doc.querySelector('h1').textContent.includes('随手找回'));
         doc.querySelector('[data-lang="en"]').click();
+        const trial = doc.getElementById('quick-input');
+        const candidate = doc.getElementById('quick-choice');
+        const tab = (shiftKey = false) => trial.dispatchEvent(new win.KeyboardEvent('keydown', {key: 'Tab', shiftKey, cancelable: true}));
+        check('reverse tab leaves trial', tab(true));
+        check('Tab expands favorite once', !tab() && trial.value.includes('Thursday') && candidate.hidden && tab());
+        doc.querySelector('[data-lang="zh-CN"]').click();
+        check('inserted example follows language', trial.value.includes('周四'));
+        trial.value = 'draft';
+        trial.dispatchEvent(new win.Event('input'));
+        doc.querySelector('[data-lang="en"]').click();
+        check('unmatched draft survives language switch', trial.value === 'draft' && candidate.hidden && tab());
+        doc.getElementById('quick-reset').click();
+        check('reset restores trigger', trial.value === '#review' && !candidate.hidden);
+        candidate.click();
+        check('tap expands favorite', trial.value.includes('Thursday') && candidate.hidden);
+        doc.getElementById('quick-reset').click();
+        doc.querySelector('.ws-trial').click();
+        check('favorite walkthrough loads its own example', trial.value === '#docs' && candidate.textContent.includes('AppKit'));
+        trial.value = 'See #docs';
+        trial.dispatchEvent(new win.Event('input'));
+        check('inline trigger preserves earlier words', !tab() && trial.value.startsWith('See https://developer.apple.com'));
+        doc.getElementById('quick-expand').click();
+        check('expanded trial keeps its value', trial.rows === 8 && trial.value.startsWith('See '));
+        doc.getElementById('quick-expand').click();
+        doc.querySelector('[name="trial-item"][value="#review"]').click();
+        doc.querySelector('[data-type="replica.filterImage"]').click();
+        check('image filter updates the inspector', !doc.getElementById('ws-image').hidden && doc.getElementById('ws-source').textContent === 'Finder');
+        doc.querySelector('[data-type="all"]').click();
+        doc.querySelector('[data-source="notes"] .clip-content').click();
+        check('clip selection updates the inspector', doc.getElementById('ws-value').textContent.includes('Break complex'));
+        const prefSearch = doc.getElementById('pref-search');
+        prefSearch.value = 'Quick Insert';
+        prefSearch.dispatchEvent(new win.Event('input'));
+        check('cross-page settings search', !doc.getElementById('pane-Favorites').hidden && doc.getElementById('pane-Interface').hidden);
+        doc.getElementById('tab-Favorites').click();
+        doc.getElementById('preview-trigger').click();
+        check('trigger setting explains permissions', !prefSearch.value && doc.getElementById('trigger-example').textContent.includes('Input Monitoring'));
+        doc.querySelector('.pref-help summary').click();
+        check('help offers the guide', doc.querySelector('.pref-help a').offsetHeight > 0);
+        doc.getElementById('tab-Interface').click();
         const setAppearance = mode => doc.querySelector('[name="preview-appearance"][value="' + mode + '"]').click();
         const pageColors = () => ['body', '.site-header', '.hero-copy', '#capabilities', '.demo-window'].map(selector => win.getComputedStyle(doc.querySelector(selector)).backgroundColor);
         setAppearance('light');
@@ -106,7 +146,19 @@
         doc.querySelector('.image-copy').click();
         await wait(0);
         check('sample copies the meeting room', win.__copiedText === 'Spruce Room · 302');
+        doc.getElementById('image-all').click();
+        await wait(0);
+        check('copy all recognizes three lines', win.__copiedText.split('\n').length === 3);
+        const imageDraft = doc.getElementById('image-draft');
+        doc.getElementById('image-edit').click();
+        imageDraft.value = 'Room 307';
+        doc.getElementById('image-add').click();
+        await wait(0);
+        check('edited OCR produces a separate sample', win.__copiedText === 'Room 307' && doc.querySelector('#image-record p').textContent === 'Room 307' && doc.querySelector('#image-lines mark').textContent.includes('302'));
         doc.querySelector('[name="image-view"][value="original"]').click();
+        doc.getElementById('zoom-in').click();
+        check('image preview zooms in', doc.getElementById('zoom-value').textContent === '125%');
+        doc.getElementById('zoom-out').click();
         check('return to sample image', !doc.getElementById('image-original').hidden && doc.getElementById('image-result').hidden);
 
         win.navigator.clipboard.writeText = async () => { throw new Error('denied'); };
@@ -114,6 +166,13 @@
         await wait(80);
         check('copy failure feedback', doc.getElementById('copy-toast').textContent.includes('Copy failed'));
 
+        doc.querySelector('[name="image-view"][value="text"]').click();
+        doc.getElementById('image-edit').click();
+        imageDraft.value = 'Retry';
+        doc.getElementById('image-add').click();
+        await wait(0);
+        check('failed OCR copy retains draft', !imageDraft.hidden && imageDraft.value === 'Retry' && doc.querySelector('.image-feedback').dataset.state === 'failed');
+        doc.getElementById('image-cancel').click();
         const menuDemo = doc.getElementById('menu-workflow');
         check('menu editing demo is available', Boolean(menuDemo));
         if (menuDemo) {
@@ -155,6 +214,8 @@
           check('copy draft does not save original', win.__copiedText === 'https://developer.apple.com/documentation' && !editor.hidden);
           doc.getElementById('edit-save').click();
           check('URL edit saves to preview', doc.getElementById('menu-preview').textContent === 'https://developer.apple.com/documentation');
+          doc.getElementById('menu-show').click();
+          check('edited URL reaches the main preview', doc.getElementById('ws-value').textContent === 'https://developer.apple.com/documentation');
           doc.getElementById('menu-item-rich').click();
           const richOriginal = doc.getElementById('menu-preview').textContent;
           doc.getElementById('menu-edit').click();
@@ -246,7 +307,7 @@
             await wait(40);
             for (const lang of ['zh-CN', 'en']) {
               doc.querySelector('[data-lang="' + lang + '"]').click();
-              check('workflow width ' + width + ' ' + lang, ['menu-workflow', 'batch-workflow', 'menu-editor'].every(id => {
+              check('workflow width ' + width + ' ' + lang, ['menu-workflow', 'quick-insert', 'batch-workflow', 'menu-editor', 'image-text', 'settings', 'hero'].every(id => {
                 const element = doc.getElementById(id);
                 return element.scrollWidth <= element.clientWidth + 1;
               }));
