@@ -650,6 +650,7 @@
   const setupPreferences = () => {
     const preview = document.querySelector('.settings-preview');
     const appearance = preview.querySelector('.rep-modes');
+    const themeToggle = document.querySelector('.theme-toggle');
     const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
     const themeColor = document.querySelector('meta[name="theme-color"]');
     const thumbnail = document.querySelector('#ws-image img');
@@ -658,10 +659,16 @@
       const dark = mode === 'dark' || (mode === 'system' && systemDark.matches);
       const scheme = dark ? 'dark' : 'light';
       document.documentElement.dataset.appearance = scheme;
+      themeToggle.setAttribute('aria-pressed', String(dark));
       themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--color-paper').trim();
       thumbnail.src = `assets/main-window-${scheme}.webp?v=20261226c`;
     };
     appearance.addEventListener('change', updateAppearance);
+    themeToggle.addEventListener('click', () => {
+      const next = document.documentElement.dataset.appearance === 'dark' ? 'light' : 'dark';
+      appearance.querySelector(`input[value="${next}"]`).checked = true;
+      updateAppearance();
+    });
     systemDark.addEventListener('change', updateAppearance);
     updateAppearance();
 
